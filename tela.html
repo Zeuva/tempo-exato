@@ -4,12 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tempo Exato</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="/icone.png">
 <style>
 :root{--bg:#050a16;--card:#0c1528;--line:#1c2a48;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ff8c1a;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#0d1a36 0%,var(--bg) 60%)}
+/* no celular a página desliza para mostrar tudo (designações, próxima parte...) */
+html:has(body.remoto),body.remoto{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+body.remoto{min-height:100dvh}
+/* celular: tudo à mostra, deslizando o dedo para ver o resto */
+body.remoto .desig b{white-space:normal;max-width:none;display:block;overflow:visible}
+body.remoto .rodape .prox{white-space:normal}
+body.remoto .rodape{padding-bottom:2vh}
+body.remoto .cel-btns{position:static;justify-content:center;flex-wrap:wrap;padding:1vh 3vw 1vh}
+body.remoto .meuAviso{position:static;max-width:none;text-align:center;padding:1vh 3vw 0;font-size:13px}
+body.remoto .marca-z{position:static;padding:1.5vh 0 3vh}
+
+body.remoto .centro{min-height:62dvh}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 55%,color-mix(in srgb,var(--cor) 16%,transparent),transparent 70%);transition:background .6s}
 .topo{display:flex;align-items:center;gap:2vw;padding:2.2vh 3vw;border-bottom:1px solid var(--line)}
 .marca{display:flex;align-items:center;gap:.8vw;font-weight:800;letter-spacing:.18em;font-size:1.5vw;color:var(--acc)}
@@ -105,7 +120,7 @@ body.remoto .botoes{display:none}
   body.remoto .estado{font-size:3vw;padding:.6vh 3vw}
   body.remoto .rodape{font-size:3.4vw;flex-direction:column;gap:.6vh;align-items:flex-start}
   body.remoto .marca-z{font-size:2.3vw}
-  body.remoto .rodape{padding-bottom:10vh}
+  body.remoto .rodape{padding-bottom:2vh}
 }
 </style>
 </head>
@@ -152,7 +167,7 @@ body.remoto .botoes{display:none}
 <div class="marca-z">ZEUVASTEC TECHNOLOGY</div>
 <div class="caixa" id="cxAviso"><div class="in">
   <h3>🔔 Avisar quando for a minha vez</h3>
-  <p>O celular avisa antes do seu turno de indicador ou microfone volante. Deixe esta página aberta (a tela fica acesa sozinha).</p>
+  <p>O celular avisa antes do seu turno de indicador ou microfone volante — mesmo bloqueado, no bolso (notificação). Na primeira vez, permita as notificações.</p>
   <label for="avNome">Seu nome</label>
   <select id="avNome"></select>
   <label>Avisar quanto tempo antes</label>
@@ -178,6 +193,7 @@ body.remoto .botoes{display:none}
 
 <script src="/peerjs.min.js"></script>
 <script src="/acordado.js"></script>
+<script src="/instalar.js"></script>
 <script src="/turnos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -244,7 +260,7 @@ function desenharDesig(){
   const ev=ehEvento(ti), chave=(ev?'e':'r')+ti.i+'|'+ti.n+'|'+ti.antes;
   if(turnoVisto!==null&&turnoVisto!==chave&&!ti.antes)trocaAte=Date.now()+90000;
   turnoVisto=chave;
-  const t=ti.t, lista=s=>esc(nomesDe(s).join(', ')||'—'), linhas=s=>esc(String(s||'—').split('\n').map(x=>x.trim()).filter(Boolean).join(' · '));
+  const t=ti.t, lista=s=>esc(nomesDe(s).join(', ')||'—'), linhas=s=>String(s||'—').split('\n').map(x=>x.trim()).filter(Boolean).map(esc).join(REMOTO?'<br>':' · ');
   const quando=ti.antes?`começa às ${horaMin(ti.base)}`:(ti.troca!=null?`troca em ${Math.ceil(ti.troca/60000)} min`:'');
   let h=ev?`<span>👥 Indicadores${ti.n>1?` (turno ${ti.i+1})`:''}: <b>${linhas(t.indicadores)}</b></span>`
           :`<span>👥 Indicadores: <b>${esc(t.indicadores||'—')}</b></span><span>🎤 Microfones: <b>${esc(t.microfones||'—')}</b></span>`;
@@ -259,7 +275,8 @@ function desenharDesig(){
   if(REMOTO&&Date.now()-(desenharDesig.ult||0)>1000){desenharDesig.ult=Date.now();verAlertas();}
 }
 let ultimaMsg=0;
-function receber(m){E=m.estado;desvio=m.agora-Date.now();ultimaMsg=Date.now();$('avisoRede').style.display='none';}
+let appVisto=null;
+function receber(m){if(!REMOTO&&m.app){if(appVisto&&appVisto!==m.app){location.reload();return;}appVisto=m.app;}E=m.estado;desvio=m.agora-Date.now();ultimaMsg=Date.now();$('avisoRede').style.display='none';}
 function telaCheia(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
 $('bCheia').onclick=telaCheia;$('bCheiaCel').onclick=telaCheia;
 
@@ -300,7 +317,9 @@ if(!REMOTO){
   const PARAMS=new URLSearchParams(location.search);
   let CODIGO=(PARAMS.get('c')||'').replace(/\D/g,'');
   try{if(CODIGO)localStorage.setItem('te_codigo',CODIGO);else CODIGO=localStorage.getItem('te_codigo')||'';}catch(e){}
-  let peer=null, conn=null, religando=null;
+  let peer=null, conn=null, religando=null, pend={}, seq=0;
+  function pedido(tipo,dados){return new Promise((ok,erro)=>{if(!conn||!conn.open)return erro(new Error('sem conexão com o computador'));
+    const id=++seq;pend[id]=ok;conn.send({t:tipo,id,d:dados});setTimeout(()=>{if(pend[id]){delete pend[id];erro(new Error('o computador não respondeu'));}},20000);});}
   function aviso(t){const a=$('avisoRede');a.textContent=t;a.style.display=t?'block':'none';}
   function religar(){if(religando)return;religando=setTimeout(()=>{religando=null;ligar();},3000);}
   function ligar(){
@@ -312,7 +331,7 @@ if(!REMOTO){
     peer.on('open',()=>{
       conn=peer.connect('zeuvastec-tempo-'+CODIGO,{reliable:true});
       conn.on('open',()=>{aviso('');conn.send({t:'oi'});});
-      conn.on('data',d=>{if(d&&d.t==='estado')receber(d.m);});
+      conn.on('data',d=>{if(!d)return;if(d.t==='estado')receber(d.m);else if(d.t==='resp'&&pend[d.id]){pend[d.id](d.r);delete pend[d.id];}});
       conn.on('close',()=>{aviso('Conexão perdida — reconectando…');religar();});
       conn.on('error',()=>religar());
     });
@@ -354,7 +373,28 @@ if(!REMOTO){
   }
   document.querySelectorAll('#avMin button').forEach(b=>b.onclick=()=>{AV.min=+b.dataset.m;document.querySelectorAll('#avMin button').forEach(x=>x.classList.toggle('on',x===b));});
   $('bAvisoAbrir').onclick=abrirAviso;$('avFechar').onclick=()=>$('cxAviso').classList.remove('on');
-  $('avDesl').onclick=()=>{AV.nome='';salvarAV();textoMeuAviso();$('cxAviso').classList.remove('on');};
+  $('avDesl').onclick=async()=>{AV.nome='';salvarAV();textoMeuAviso();$('cxAviso').classList.remove('on');
+    try{const reg=await navigator.serviceWorker?.getRegistration('/');const s=reg&&await reg.pushManager.getSubscription();if(s){await pedido('desinscrever',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe();}}catch(e){}};
+  // Aviso com o celular bloqueado (Web Push): o computador manda a notificação na hora certa
+  function chaveB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+  async function ativarPush(){
+    const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent), instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+      return iOS&&!instalado?'⚠ No iPhone, para avisar com a tela bloqueada: toque em Compartilhar › "Adicionar à Tela de Início", abra o Tempo Exato por esse ícone e ligue o aviso de novo.':'⚠ Este navegador não avisa com a tela bloqueada. Deixe esta página aberta.';
+    try{
+      if(Notification.permission!=='granted'&&(await Notification.requestPermission())!=='granted')
+        return '⚠ As notificações foram bloqueadas. Para avisar com o celular no bolso, permita as notificações deste site nas configurações do navegador.';
+      const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+      const {chave}=await pedido('vapid');
+      let s=await reg.pushManager.getSubscription();
+      if(s&&s.options&&s.options.applicationServerKey){const atual=btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(atual!==chave){await s.unsubscribe();s=null;}}
+      if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chaveB64(chave)});
+      const j=s.toJSON();
+      const r=await pedido('inscrever',{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,nome:AV.nome,min:AV.min,som:AV.som});
+      if(r&&r.ok===false)throw new Error(r.erro||'falhou');
+      return '✔ Também vai avisar com o celular bloqueado ou no bolso (notificação). Pode fechar esta página.';
+    }catch(e){return '⚠ Não consegui ligar o aviso com o celular bloqueado ('+(e&&e.message||e)+'). Deixe esta página aberta.';}
+  }
   $('avAtivar').onclick=async()=>{
     const n=$('avNome').value;if(!n){alert('Escolha o seu nome (ou "Todas as trocas").');return;}
     AV.nome=n;AV.vib=$('avVib').checked;AV.msg=$('avMsg').checked;AV.som=$('avSom').checked;salvarAV();textoMeuAviso();
@@ -365,7 +405,8 @@ if(!REMOTO){
     if(AV.msg&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}
     $('cxAviso').classList.remove('on');
     const meus=turnosDaPessoa(AV.nome);
-    alert(AV.nome==='*'?'Aviso ligado para todas as trocas.':(meus.length?`Aviso ligado. Você está em ${meus.length} turno(s).`:'Aviso ligado. Ainda não achei esse nome nas designações.'));
+    const bloqueado=await ativarPush();
+    alert((AV.nome==='*'?'Aviso ligado para todas as trocas.':(meus.length?`Aviso ligado. Você está em ${meus.length} turno(s).`:'Aviso ligado. Ainda não achei esse nome nas designações.'))+'\n\n'+bloqueado);
   };
   function tocar(vezes){
     try{ctxSom=ctxSom||new AudioContext();const c=ctxSom;

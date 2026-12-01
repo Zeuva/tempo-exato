@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#050a16">
 <title>Tempo Exato</title>
 <link rel="icon" href="/icone.png">
-<link rel="apple-touch-icon" href="/icone.png">
+<link rel="apple-touch-icon" href="/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -23,26 +24,35 @@ a small{display:block;font-weight:400;font-size:13px;margin-top:4px;opacity:.8}
 .baixar p{margin:0 0 12px;font-size:13.5px}
 .baixar a{margin:0 0 8px;font-size:16px;padding:14px}
 .win{background:#2fe0a1;color:#03140d}
+.inst{background:linear-gradient(135deg,#2fe0a1,#3cc8ff);color:#02121c;border:0;width:100%;max-width:340px;border-radius:16px;padding:16px;font:inherit;font-weight:800;font-size:18px;margin-bottom:12px;cursor:pointer}
+.inst small{display:block;font-weight:400;font-size:13px;margin-top:3px}
 .zap{background:#1fa855;color:#fff}
 .sh{background:#111e38;color:#eaf1ff;border:1px solid #1d2b4a}
 .z{margin-top:34px;font-size:10.5px;letter-spacing:.22em;color:#8ea3c7;opacity:.4}
 </style>
 </head>
-<body>
+<body data-sem-faixa>
 <img src="/icone.png" alt="">
 <h1>Tempo Exato</h1>
 <p>Cronômetro das reuniões. Quem controla é o computador; os celulares mostram o tempo.</p>
+<button class="inst" id="bInst" hidden>📲 Instalar no celular<small>Abre como aplicativo, sem o navegador</small></button>
 <a class="ver" id="aVer" href="tela.html">⏱ Ver o cronômetro<small>Este celular só mostra o tempo</small></a>
 <a class="ctl" id="aCtl" href="controle.html">🎛 Controlar<small>Precisa do código de acesso de 4 números</small></a>
 <div class="baixar" id="baixar">
   <b>💻 Programa para o computador</b>
   <p>O Tempo Exato roda no computador do salão (Windows) e manda o cronômetro para os celulares.</p>
-  <a class="win" href="/TempoExato.exe" download>⬇ Baixar para Windows</a>
+  <a class="win" href="/TempoExato-Setup.exe" download>⬇ Baixar o instalador para Windows</a>
   <a class="zap" id="aZap" href="#" target="_blank" rel="noopener">💬 Enviar pelo WhatsApp</a>
   <a class="sh" id="aSh" href="#">📤 Compartilhar</a>
 </div>
 <div class="z">ZEUVASTEC TECHNOLOGY</div>
+<script src="/instalar.js"></script>
 <script>
+// aberto pelo ícone do aplicativo: vai direto para o cronômetro (ou para o controle)
+try{const P=new URLSearchParams(location.search);if(P.get('app')){const c=localStorage.getItem('te_codigo'),k=localStorage.getItem('te_pin');
+  if(c&&k)location.replace('controle.html?c='+c);else if(c)location.replace('tela.html?c='+c);}}catch(e){}
+INSTALAR.aoMudar(I=>{document.getElementById('bInst').hidden=I.instalado||!(I.pronto||I.iOS);});
+document.getElementById('bInst').onclick=()=>INSTALAR.instalar();
 // mantém o código (?c=) e o código de acesso (#) ao escolher
 const q=location.search, h=location.hash;
 document.getElementById('aVer').href='tela.html'+q;

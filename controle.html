@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#050a16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tempo Exato · Controle</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="/icone.png">
-<link rel="apple-touch-icon" href="/icone.png">
 <style>
 :root{--bg:#050a16;--card:#0d172c;--card2:#111e38;--line:#1d2b4a;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ff8c1a;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -266,6 +268,11 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
   </div>
   <div class="card"><p id="celStatus">Preparando…</p></div>
   <div class="card">
+    <b>🔔 Celulares com aviso de turno</b>
+    <p>Quem ligou o aviso recebe uma notificação antes do turno, mesmo com o celular bloqueado. Este computador precisa estar com o Tempo Exato aberto e com internet.</p>
+    <div id="inscLista" style="font-size:14px;margin-top:6px">Nenhum ainda.</div>
+  </div>
+  <div class="card">
     <b>💻 Compartilhar o programa</b>
     <p>Envie o Tempo Exato para outra pessoa instalar no computador dela.</p>
     <div class="btns"><button class="zap" id="zapProg">💬 Enviar pelo WhatsApp</button><button id="shProg">📤 Compartilhar</button><button id="cpProg">🔗 Copiar link</button></div>
@@ -325,6 +332,7 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
 
 <script src="/peerjs.min.js"></script>
 <script src="/acordado.js"></script>
+<script src="/instalar.js"></script>
 <script src="/bio.js"></script>
 <script src="/turnos.js"></script>
 <script>
@@ -456,7 +464,8 @@ function relatorio(){
   $('relTot').textContent=`Previsto: ${fmt(tp)} · Usado até agora: ${fmt(tr)}`;
 }
 let ultimaMsg=0, versaoVista=-1;
-function receber(m){desvio=m.agora-Date.now();ultimaMsg=Date.now();$('dot').classList.add('on');if(m.estado.versao!==versaoVista||!E){E=m.estado;versaoVista=E.versao;render();}else E=m.estado;}
+let appVisto=null;
+function receber(m){if(!MODO_PEER&&m.app){if(appVisto&&appVisto!==m.app){location.reload();return;}appVisto=m.app;}desvio=m.agora-Date.now();ultimaMsg=Date.now();$('dot').classList.add('on');if(m.estado.versao!==versaoVista||!E){E=m.estado;versaoVista=E.versao;render();}else E=m.estado;}
 async function buscarEstado(){if(MODO_PEER){if(conn&&conn.open)conn.send({t:'oi'});return;}try{receber(await (await fetch('/api/estado',{cache:'no-store'})).json());}catch(e){}}
 function conectar(){
   const es=new EventSource('/api/eventos');
@@ -560,9 +569,11 @@ function desenharForm(x){
   $(P+'Ativo').onchange=()=>{F.ed=true;};
   if($(P+'Ini'))$(P+'Ini').oninput=()=>{F.ed=true;F.ini=$(P+'Ini').value;desenharForm(x);};
   $(P+'Salvar').onclick=async()=>{
+    const temNomes=F.lista.some(it=>(it.indicadores||'').trim()||(it.microfones||'').trim());
+    if(temNomes&&!$(P+'Ativo').checked)$(P+'Ativo').checked=true;
     const d={ativo:$(P+'Ativo').checked,intervalo:F.int,inicio:F.ini,fixo:0,turnos:F.lista};
     const r=await acao(x==='r'?{acao:'desig',desig:d}:{acao:'evento',evento:d});
-    if(r&&r.ok!==false){F.ed=false;$(P+'Msg').textContent='✔ Designações salvas.';setTimeout(()=>$(P+'Msg').textContent='',3000);}
+    if(r&&r.ok!==false){F.ed=false;$(P+'Msg').textContent=d.ativo?'✔ Designações salvas — já aparecem na tela e nos celulares.':'✔ Salvas (desligadas: marque “Mostrar” para aparecer na tela).';setTimeout(()=>$(P+'Msg').textContent='',3000);}
   };
   $(P+'Zap').onclick=()=>{
     let s=x==='r'?`👥 *Indicadores e microfones volantes*\n${E&&E.titulo?E.titulo:'Reunião'}${E&&E.subtitulo?' — '+E.subtitulo:''}\n`:`🏟 *Indicadores — assembleia/congresso*\n`;
@@ -586,6 +597,9 @@ $('tuAnt').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:Math.ma
 $('tuSeg').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:Math.min(ti.n-1,ti.i+1),valor:ehEvento(ti)});};
 $('tuAuto').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:-1,valor:ehEvento(ti)});};
 setInterval(desenharTurno,1000);
+async function verInscritos(){if(MODO_PEER)return;try{const l=await (await fetch('/api/inscricoes',{cache:'no-store'})).json();
+  $('inscLista').textContent=l.length?l.map(x=>`${x.nome==='*'?'Todas as trocas':x.nome} (${x.min} min antes)`).join(' · '):'Nenhum ainda.';}catch(e){}}
+verInscritos();setInterval(verInscritos,20000);
 
 // ===== Compartilhar / WhatsApp (como no Zeuvastec Finance) =====
 function siteBase(){return MODO_PEER?location.origin:((window.PONTE&&PONTE.site)||'https://tempo-exato.vercel.app');}
