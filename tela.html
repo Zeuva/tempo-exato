@@ -29,6 +29,30 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .faixa.warn{display:block;background:var(--warn);color:#1f1000;box-shadow:0 0 4vh color-mix(in srgb,var(--warn) 55%,transparent)}
 .faixa.over{display:block;background:var(--over);color:#fff;box-shadow:0 0 4vh color-mix(in srgb,var(--over) 55%,transparent)}
 .faixa.warn,.faixa.over{animation:piscaF 1s ease-in-out infinite}
+.troca{display:none;width:100%;text-align:center;background:#12a89a;color:#02150f;font-weight:700;font-size:2.1vw;padding:1.2vh 2vw;position:relative;z-index:3}
+.troca.on{display:block}
+.desig{display:flex;gap:2.4vw;align-items:center;justify-content:center;flex:1;color:var(--sub);font-size:1.5vw}
+.desig b{color:var(--txt)}
+.desig .tr{font-size:1.2vw;opacity:.8;white-space:nowrap}
+.desig b{display:inline-block;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.caixa{position:fixed;inset:0;z-index:30;background:rgba(2,6,16,.86);display:none;align-items:center;justify-content:center;padding:18px}
+.caixa.on{display:flex}
+.caixa .in{background:#0f1b33;border:1px solid var(--line);border-radius:18px;padding:20px;width:100%;max-width:420px;font-size:15px;color:var(--txt);max-height:92vh;overflow:auto}
+.caixa h3{font-size:19px;margin-bottom:6px}.caixa p{color:var(--sub);font-size:13.5px;line-height:1.45;margin-bottom:10px}
+.caixa label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.caixa select{width:100%;font:inherit;background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px}
+.caixa .chips{display:flex;gap:6px;flex-wrap:wrap}.caixa .chips button{background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px}
+.caixa .chips button.on{border-color:var(--acc);color:var(--acc)}
+.caixa .tg{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}.caixa .tg input{transform:scale(1.35)}
+.caixa .tg small{display:block;color:var(--sub);font-size:12px}
+.caixa .bt{width:100%;margin-top:14px;font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;background:var(--acc);color:#02121c}
+.caixa .bt.sec{background:#16264a;color:var(--txt)}
+.alerta{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:26px;text-align:center;background:#12a89a;color:#02150f;animation:alertaPisca 1s ease-in-out infinite}
+.alerta.on{display:flex}.alerta b{font-size:30px}.alerta div{font-size:20px;font-weight:600;max-width:520px}
+.alerta button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:14px;padding:16px 30px;background:#02150f;color:#fff}
+@keyframes alertaPisca{50%{background:#0b6e65;color:#e9fffb}}
+.meuAviso{position:fixed;left:3vw;bottom:2vh;z-index:6;font-size:12px;color:var(--acc);display:none;max-width:40vw}
+body.remoto .meuAviso{display:block}
 @keyframes piscaF{50%{opacity:.25}}
 .cel-btns{position:fixed;right:3vw;bottom:2vh;z-index:6;display:none;gap:8px}
 body.remoto .cel-btns{display:flex}
@@ -73,12 +97,15 @@ body.remoto .botoes{display:none}
   body.remoto .secao{font-size:3.2vw;min-height:4vw}
   body.remoto .titulo{font-size:6vw}
   body.remoto .faixa{font-size:6.4vw;padding:2.2vh 3vw}
+  body.remoto .troca{font-size:4vw}
+  body.remoto .desig{font-size:3.6vw;flex-direction:column;align-items:flex-start;gap:.4vh}
+  body.remoto .desig .tr{font-size:3vw}
   body.remoto .tempo{font-size:21vw}
   body.remoto .info{font-size:4vw}
   body.remoto .estado{font-size:3vw;padding:.6vh 3vw}
   body.remoto .rodape{font-size:3.4vw;flex-direction:column;gap:.6vh;align-items:flex-start}
   body.remoto .marca-z{font-size:2.3vw}
-  body.remoto .rodape{padding-bottom:4vh}
+  body.remoto .rodape{padding-bottom:10vh}
 }
 </style>
 </head>
@@ -89,6 +116,7 @@ body.remoto .botoes{display:none}
   <div class="relogio" id="relogio">--:--</div>
 </header>
 <div class="faixa" id="faixa"></div>
+<div class="troca" id="troca"></div>
 <main class="centro">
   <div class="secao" id="secao"></div>
   <div class="titulo" id="titulo">Carregando…</div>
@@ -99,6 +127,7 @@ body.remoto .botoes{display:none}
 <div class="barra"><i id="barra"></i></div>
 <footer class="rodape">
   <div class="prox" id="prox"></div>
+  <div class="desig" id="desig"></div>
   <div>Reunião: <b id="total">00:00</b></div>
 </footer>
 
@@ -117,9 +146,25 @@ body.remoto .botoes{display:none}
   <button id="bQr">📱 Mostrar/ocultar QR (Q)</button>
   <button id="bSair">✕ Fechar o programa</button>
 </div>
-<div class="cel-btns"><button id="bShare">📤 Enviar</button><button id="bCheiaCel">⛶ Tela cheia</button></div>
+<div class="meuAviso" id="meuAviso"></div>
+<div class="cel-btns"><button id="bAvisoAbrir">🔔 Aviso</button><button id="bShare">📤 Enviar</button><button id="bCheiaCel">⛶ Tela cheia</button></div>
 <div class="dica-acesa" id="dicaAcesa">Toque na tela para ela ficar sempre acesa</div>
 <div class="marca-z">ZEUVASTEC TECHNOLOGY</div>
+<div class="caixa" id="cxAviso"><div class="in">
+  <h3>🔔 Avisar quando for a minha vez</h3>
+  <p>O celular avisa antes do seu turno de indicador ou microfone volante. Deixe esta página aberta (a tela fica acesa sozinha).</p>
+  <label for="avNome">Seu nome</label>
+  <select id="avNome"></select>
+  <label>Avisar quanto tempo antes</label>
+  <div class="chips" id="avMin"><button data-m="2">2 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="15">15 min</button></div>
+  <div class="tg"><span>📳 Vibrar</span><input type="checkbox" id="avVib" checked></div>
+  <div class="tg"><span>💬 Mensagem na tela e notificação</span><input type="checkbox" id="avMsg" checked></div>
+  <div class="tg"><span>🔊 Sinal sonoro<small>Para quem está fora do auditório e deixa o celular ligado</small></span><input type="checkbox" id="avSom"></div>
+  <button class="bt" id="avAtivar">Ativar aviso</button>
+  <button class="bt sec" id="avDesl">Desligar aviso</button>
+  <button class="bt sec" id="avFechar">Fechar</button>
+</div></div>
+<div class="alerta" id="alerta"><b>🔔 Sua vez!</b><div id="alertaTxt"></div><button id="alertaOk">OK, estou indo</button></div>
 <div class="aviso-rede" id="avisoRede">Sem conexão — reconectando…</div>
 <div class="codbox" id="codbox" hidden>
   <img src="/icone.png" alt="">
@@ -133,6 +178,7 @@ body.remoto .botoes{display:none}
 
 <script src="/peerjs.min.js"></script>
 <script src="/acordado.js"></script>
+<script src="/turnos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 // No computador (porta 8090) esta é a tela da TV/projetor. No site, é a tela do celular (só mostra).
@@ -185,9 +231,32 @@ function desenhar(){
     if(prev-s<=0&&ultimoAlerta!==chave+'f'){ultimoAlerta=chave+'f';bip(880,.35);setTimeout(()=>bip(880,.35),450);}
     else if(prev-s<=E.aviso&&prev-s>0&&!ultimoAlerta.startsWith(chave)){ultimoAlerta=chave+'a';bip(660,.25);}
   }
+  desenharDesig();
   const mostrar=!REMOTO&&(qrManual!==null?qrManual:!E.rodando);
   $('conexao').classList.toggle('oculta',!mostrar);
   document.body.classList.toggle('com-qr',mostrar);
+}
+let turnoVisto=null, trocaAte=0;
+var verAlertas=()=>{};
+function desenharDesig(){
+  const ti=turnoAtivo(), el=$('desig'), tr=$('troca');
+  if(!ti){el.innerHTML='';tr.className='troca';turnoVisto=null;return;}
+  const ev=ehEvento(ti), chave=(ev?'e':'r')+ti.i+'|'+ti.n+'|'+ti.antes;
+  if(turnoVisto!==null&&turnoVisto!==chave&&!ti.antes)trocaAte=Date.now()+90000;
+  turnoVisto=chave;
+  const t=ti.t, lista=s=>esc(nomesDe(s).join(', ')||'—'), linhas=s=>esc(String(s||'—').split('\n').map(x=>x.trim()).filter(Boolean).join(' · '));
+  const quando=ti.antes?`começa às ${horaMin(ti.base)}`:(ti.troca!=null?`troca em ${Math.ceil(ti.troca/60000)} min`:'');
+  let h=ev?`<span>👥 Indicadores${ti.n>1?` (turno ${ti.i+1})`:''}: <b>${linhas(t.indicadores)}</b></span>`
+          :`<span>👥 Indicadores: <b>${esc(t.indicadores||'—')}</b></span><span>🎤 Microfones: <b>${esc(t.microfones||'—')}</b></span>`;
+  if(quando)h+=`<span class="tr">${quando}</span>`;
+  el.innerHTML=h;
+  let aviso='';
+  const novo=ev?`Indicadores: ${linhas(t.indicadores)}`:`Indicadores: ${esc(t.indicadores||'—')} · Microfones: ${esc(t.microfones||'—')}`;
+  if(Date.now()<trocaAte)aviso=`🔄 Troca de turno — ${novo}`;
+  else if(ti.troca!=null&&ti.troca<=60000&&ti.prox&&!ti.antes){
+    const p=ti.prox;aviso=`⏳ Em 1 minuto: troca — próximos: `+(ev?linhas(p.indicadores):`${esc(p.indicadores||'—')} · ${esc(p.microfones||'—')}`);}
+  tr.innerHTML=aviso;tr.className='troca'+(aviso?' on':'');
+  if(REMOTO&&Date.now()-(desenharDesig.ult||0)>1000){desenharDesig.ult=Date.now();verAlertas();}
 }
 let ultimaMsg=0;
 function receber(m){E=m.estado;desvio=m.agora-Date.now();ultimaMsg=Date.now();$('avisoRede').style.display='none';}
@@ -267,6 +336,73 @@ if(!REMOTO){
     if(navigator.share){try{await navigator.share({title:'Tempo Exato',text:txt,url:u});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+u),'_blank');
   };
+
+  // ===== Aviso do turno (vibrar, mensagem e sinal sonoro) =====
+  let AV={nome:'',min:5,vib:true,msg:true,som:false};
+  try{Object.assign(AV,JSON.parse(localStorage.getItem('te_aviso')||'{}'));}catch(e){}
+  let avisados={}; try{avisados=JSON.parse(localStorage.getItem('te_avisados')||'{}');}catch(e){}
+  let somTimer=null, vibTimer=null, alertaAte=0, ctxSom=null;
+  function salvarAV(){try{localStorage.setItem('te_aviso',JSON.stringify(AV));}catch(e){}}
+  function textoMeuAviso(){$('meuAviso').textContent=AV.nome?`🔔 Aviso ligado: ${AV.nome==='*'?'todas as trocas':AV.nome} · ${AV.min} min antes`:'';}
+  function abrirAviso(){
+    const s=$('avNome'), nomes=todosNomes();
+    s.innerHTML='<option value="">— escolha —</option><option value="*">Todas as trocas (avisar sempre)</option>'+nomes.map(n=>`<option>${esc(n)}</option>`).join('');
+    if(AV.nome)s.value=AV.nome;
+    document.querySelectorAll('#avMin button').forEach(b=>b.classList.toggle('on',+b.dataset.m===AV.min));
+    $('avVib').checked=AV.vib;$('avMsg').checked=AV.msg;$('avSom').checked=AV.som;
+    $('cxAviso').classList.add('on');
+  }
+  document.querySelectorAll('#avMin button').forEach(b=>b.onclick=()=>{AV.min=+b.dataset.m;document.querySelectorAll('#avMin button').forEach(x=>x.classList.toggle('on',x===b));});
+  $('bAvisoAbrir').onclick=abrirAviso;$('avFechar').onclick=()=>$('cxAviso').classList.remove('on');
+  $('avDesl').onclick=()=>{AV.nome='';salvarAV();textoMeuAviso();$('cxAviso').classList.remove('on');};
+  $('avAtivar').onclick=async()=>{
+    const n=$('avNome').value;if(!n){alert('Escolha o seu nome (ou "Todas as trocas").');return;}
+    AV.nome=n;AV.vib=$('avVib').checked;AV.msg=$('avMsg').checked;AV.som=$('avSom').checked;salvarAV();textoMeuAviso();
+    // libera som, vibração e notificação com este toque
+    try{ctxSom=ctxSom||new AudioContext();await ctxSom.resume();}catch(e){}
+    if(AV.vib)navigator.vibrate?.(200);
+    if(AV.som)tocar(1);
+    if(AV.msg&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}
+    $('cxAviso').classList.remove('on');
+    const meus=turnosDaPessoa(AV.nome);
+    alert(AV.nome==='*'?'Aviso ligado para todas as trocas.':(meus.length?`Aviso ligado. Você está em ${meus.length} turno(s).`:'Aviso ligado. Ainda não achei esse nome nas designações.'));
+  };
+  function tocar(vezes){
+    try{ctxSom=ctxSom||new AudioContext();const c=ctxSom;
+      for(let k=0;k<vezes*3;k++){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=k%2?1320:880;o.connect(g);g.connect(c.destination);
+        const t0=c.currentTime+k*0.28;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.6,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.24);o.start(t0);o.stop(t0+0.26);}
+    }catch(e){}
+  }
+  function pararAlerta(){clearInterval(somTimer);clearInterval(vibTimer);somTimer=vibTimer=null;navigator.vibrate?.(0);$('alerta').classList.remove('on');}
+  $('alertaOk').onclick=pararAlerta;
+  function dispararAlerta(txt){
+    $('alertaTxt').textContent=txt;$('alerta').classList.add('on');
+    alertaAte=Date.now()+120000;
+    if(AV.vib){navigator.vibrate?.([700,300,700,300,700]);clearInterval(vibTimer);vibTimer=setInterval(()=>{if(Date.now()>alertaAte)return pararAlerta();navigator.vibrate?.([700,300,700]);},3000);}
+    if(AV.som){tocar(2);clearInterval(somTimer);somTimer=setInterval(()=>{if(Date.now()>alertaAte)return pararAlerta();tocar(2);},2500);}
+    if(AV.msg&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Tempo Exato',{body:txt,icon:'/icone.png',tag:'te-turno',renotify:true,requireInteraction:true});}catch(e){}}
+  }
+  verAlertas=function(){
+    if(!AV.nome)return;
+    const now=agora(), dia=new Date(now).toDateString();
+    for(const r of turnosDaPessoa(AV.nome)){
+      if(!r.ini)continue;
+      const falta=r.ini-now;
+      if(AV.nome==='*'&&r.k===0)continue;
+      if(falta<=AV.min*60000&&falta>-60000){
+        const chave=dia+'|'+(r.ev?'e':'r')+r.k+'|'+AV.nome+'|'+r.ini;
+        if(avisados[chave])continue;
+        avisados[chave]=1;try{localStorage.setItem('te_avisados',JSON.stringify(avisados));}catch(e){}
+        const quando=falta>30000?`em ${Math.ceil(falta/60000)} min (${horaMin(r.ini)})`:'agora';
+        let txt;
+        if(AV.nome==='*'){const t=r.t;txt=`Troca de turno ${quando}. Próximos — Indicadores: ${nomesDe(t.indicadores).join(', ')||'—'}`+(r.ev?'':` · Microfones: ${t.microfones||'—'}`);}
+        else txt=`${AV.nome}, seu turno de ${r.papel}${r.posto?' ('+r.posto+')':''} começa ${quando}.`;
+        dispararAlerta(txt);
+      }
+    }
+  }
+  textoMeuAviso();
+  if(PARAMS.get('aviso'))setTimeout(abrirAviso,2500);
   ligar();
 }
 desenhar();

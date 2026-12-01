@@ -33,6 +33,16 @@ header span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;ove
 .trava{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:12px}
 .trava[hidden]{display:none}.trava img{width:70px}.trava p{color:var(--sub);font-size:14px}
 .trava input{max-width:200px;text-align:center;font-size:28px;letter-spacing:.4em}
+.turno{display:flex;flex-direction:column;gap:6px}
+.turno .lin[hidden]{display:none}
+.turno .lin{display:flex;gap:8px;align-items:center;font-size:15px}.turno .lin span{color:var(--sub);min-width:105px}
+.turno .nav{display:flex;gap:8px;margin-top:6px}.turno .nav button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:14px}
+.turno .nav button.on{border-color:var(--acc);color:var(--acc)}
+.trow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.trow:first-child{border-top:0}
+.trow h4{font-size:13px;color:var(--acc);font-weight:700}
+.trow input,.trow textarea{padding:9px 11px;font-size:15px}
+textarea{width:100%;font:inherit;background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:12px;resize:vertical}
+.dl{display:flex;align-items:center;gap:8px}.dl span{min-width:118px;font-size:13px;color:var(--sub)}
 .opc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}.opc:last-child{border-bottom:0}
 .atual .inf{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
@@ -129,6 +139,13 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
     <button class="b peq" data-aj="30">+30 s</button>
     <button class="b peq" data-aj="60">+1 min</button>
   </div>
+  <div class="card turno" id="cTurno" hidden>
+    <b id="tuTit">👥 Turno</b>
+    <div class="lin"><span>Indicadores</span><b id="tuInd">—</b></div>
+    <div class="lin" id="tuMicL"><span>Microfones</span><b id="tuMic">—</b></div>
+    <div class="lin" style="font-size:13px"><span>Próximo turno</span><i id="tuProx" style="color:var(--sub)">—</i></div>
+    <div class="nav"><button id="tuAnt">‹ Anterior</button><button id="tuAuto">Automático</button><button id="tuSeg">Próximo ›</button></div>
+  </div>
   <h3>Partes · toque para escolher</h3>
   <div class="lista" id="lista"></div>
   <button class="acao sec" id="bAdd" style="margin-top:10px">＋ Adicionar parte</button>
@@ -153,6 +170,34 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
     <label>Tempo previsto</label>
     <div class="chips" id="chipsLivre"><button data-m="0" class="on">Sem limite</button><button data-m="2">2 min</button><button data-m="4">4 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="15">15 min</button><button data-m="30">30 min</button></div>
     <button class="acao sec" id="bLivre">Usar cronômetro livre</button>
+  </div>
+  <div class="card" id="cDesig">
+    <b>👥 Indicadores e microfones volantes</b>
+    <p>Designe as duplas de cada turno. A troca aparece sozinha na tela e nos celulares, contando a partir do início da reunião.</p>
+    <label class="toggle"><span>Mostrar as designações</span><input type="checkbox" id="dAtivo"></label>
+    <label>Cada turno dura</label>
+    <div class="chips" id="dInt"><button data-m="15">15 min</button><button data-m="20">20 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button></div>
+    <label for="dQtd">Quantidade de turnos</label>
+    <select id="dQtd"></select>
+    <div id="dTurnos" style="margin-top:8px"></div>
+    <button class="acao" id="dSalvar">Salvar designações</button>
+    <div class="msg" id="dMsg"></div>
+    <div class="btns"><button class="zap" id="dZap">💬 Enviar escala pelo WhatsApp</button><button id="dLink">🔔 Link de aviso</button></div>
+  </div>
+  <div class="card" id="cEvento">
+    <b>🏟 Assembleias e congressos — indicadores</b>
+    <p>Vários indicadores por turno, separados por posto. Se escolher a hora do 1º turno, a troca segue o relógio; senão, conta do início do cronômetro. Quando ligado, aparece no lugar das designações da reunião.</p>
+    <label class="toggle"><span>Mostrar os indicadores da assembleia/congresso</span><input type="checkbox" id="vAtivo"></label>
+    <label for="vIni">Hora do 1º turno (opcional)</label>
+    <input type="time" id="vIni">
+    <label>Cada turno dura</label>
+    <div class="chips" id="vInt"><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button><button data-m="90">1h30</button><button data-m="120">2 horas</button></div>
+    <label for="vQtd">Quantidade de turnos</label>
+    <select id="vQtd"></select>
+    <div id="vTurnos" style="margin-top:8px"></div>
+    <button class="acao" id="vSalvar">Salvar designações</button>
+    <div class="msg" id="vMsg"></div>
+    <div class="btns"><button class="zap" id="vZap">💬 Enviar escala pelo WhatsApp</button><button id="vLink">🔔 Link de aviso</button></div>
   </div>
 </section>
 
@@ -281,6 +326,7 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
 <script src="/peerjs.min.js"></script>
 <script src="/acordado.js"></script>
 <script src="/bio.js"></script>
+<script src="/turnos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const f2=n=>String(n).padStart(2,'0');
@@ -357,6 +403,7 @@ $('pinIn').oninput=async e=>{const v=e.target.value.replace(/\D/g,'');e.target.v
   if(MODO_PEER){if(v.length===4){pin=v;esperandoPin=true;if(conn&&conn.open)conn.send({t:'oi',k:v});else $('pinMsg').textContent='Sem conexão com o computador.';}return;}
   if(v.length===4){pin=v;if(await conferirPin()){localStorage.setItem('te_pin',pin);}else{$('pinMsg').textContent='Código incorreto. Confira na tela do computador.';}}};
 
+function agora(){return Date.now()+desvio;}
 function decorrido(){if(!E)return 0;return (E.acumMs+(E.rodando?Date.now()+desvio-E.inicioMs:0))/1000;}
 function corDe(p,s,rodando){
   if(!p||!p.seg){return rodando?'var(--ok)':'var(--pause)';}
@@ -393,6 +440,7 @@ function render(){
   });
   document.querySelectorAll('#chipsAviso button').forEach(b=>b.classList.toggle('on',+b.dataset.s===E.aviso));
   $('tSom').checked=!!E.som;$('tProx').checked=!!E.mostrarProx;
+  desigForm();
   relatorio();
 }
 function relatorio(){
@@ -471,6 +519,74 @@ $('dSalvar').onclick=async()=>{
 };
 $('dRemover').onclick=async()=>{if(confirm('Remover esta parte?')){await acao({acao:'remover',i:editando});$('dlg').classList.remove('on');}};
 setInterval(()=>{if(E)relatorio();},1000);
+// ===== Indicadores e microfones volantes (reunião) e Assembleias/congressos =====
+const FORM={
+  r:{ed:false,int:30,ini:'',lista:[],chave:'desig'},
+  e:{ed:false,int:60,ini:'',lista:[],chave:'evento'}
+};
+const pref=x=>x==='r'?'d':'v';
+function sugerirQtd(iv){const tot=(E&&E.partes||[]).reduce((s,p)=>s+(p.seg||0),0)||6300;return Math.max(1,Math.min(16,Math.ceil(tot/(iv*60))));}
+function desigForm(force){if(!E)return;['r','e'].forEach(x=>carregarForm(x,force));}
+function carregarForm(x,force){
+  const F=FORM[x];if(F.ed&&!force)return;
+  const d=E[F.chave]||{};
+  F.int=d.intervalo||(x==='r'?30:60);F.ini=d.inicio||'';
+  F.lista=(d.turnos||[]).map(t=>({indicadores:t.indicadores||'',microfones:t.microfones||''}));
+  if(!F.lista.length){const q=x==='r'?sugerirQtd(F.int):3;for(let k=0;k<q;k++)F.lista.push({indicadores:'',microfones:''});}
+  $(pref(x)+'Ativo').checked=!!d.ativo;
+  if($(pref(x)+'Ini'))$(pref(x)+'Ini').value=F.ini;
+  desenharForm(x);
+}
+function dObj(x){const F=FORM[x];return {ativo:true,intervalo:F.int,inicio:F.ini,turnos:F.lista};}
+function desenharForm(x){
+  const F=FORM[x],P=pref(x);
+  document.querySelectorAll('#'+P+'Int button').forEach(b=>b.classList.toggle('on',+b.dataset.m===F.int));
+  const q=$(P+'Qtd');q.innerHTML='';for(let k=1;k<=16;k++){const o=document.createElement('option');o.value=k;o.textContent=k+(k===1?' turno':' turnos');q.appendChild(o);}q.value=F.lista.length;
+  const box=$(P+'Turnos');box.innerHTML='';
+  F.lista.forEach((it,k)=>{
+    const r=document.createElement('div');r.className='trow';
+    r.innerHTML=x==='r'
+      ?`<h4></h4><div class="dl"><span>👥 Indicadores</span><input placeholder="ex.: João e Pedro" data-c="indicadores"></div><div class="dl"><span>🎤 Microfones</span><input placeholder="ex.: Lucas e Marcos" data-c="microfones"></div>`
+      :`<h4></h4><textarea rows="3" data-c="indicadores" placeholder="Uma linha por posto. Ex.:&#10;Entrada principal: João, Pedro, Marcos&#10;Estacionamento: Lucas, André"></textarea>`;
+    r.querySelector('h4').textContent=rotuloTurno(dObj(x),k);
+    r.querySelectorAll('input,textarea').forEach(inp=>{inp.value=it[inp.dataset.c];inp.oninput=()=>{F.ed=true;F.lista[k][inp.dataset.c]=inp.value;};});
+    box.appendChild(r);
+  });
+}
+['r','e'].forEach(x=>{
+  const F=FORM[x],P=pref(x);
+  document.querySelectorAll('#'+P+'Int button').forEach(b=>b.onclick=()=>{F.ed=true;F.int=+b.dataset.m;desenharForm(x);});
+  $(P+'Qtd').onchange=()=>{F.ed=true;const n=+$(P+'Qtd').value;while(F.lista.length<n)F.lista.push({indicadores:'',microfones:''});F.lista.length=n;desenharForm(x);};
+  $(P+'Ativo').onchange=()=>{F.ed=true;};
+  if($(P+'Ini'))$(P+'Ini').oninput=()=>{F.ed=true;F.ini=$(P+'Ini').value;desenharForm(x);};
+  $(P+'Salvar').onclick=async()=>{
+    const d={ativo:$(P+'Ativo').checked,intervalo:F.int,inicio:F.ini,fixo:0,turnos:F.lista};
+    const r=await acao(x==='r'?{acao:'desig',desig:d}:{acao:'evento',evento:d});
+    if(r&&r.ok!==false){F.ed=false;$(P+'Msg').textContent='✔ Designações salvas.';setTimeout(()=>$(P+'Msg').textContent='',3000);}
+  };
+  $(P+'Zap').onclick=()=>{
+    let s=x==='r'?`👥 *Indicadores e microfones volantes*\n${E&&E.titulo?E.titulo:'Reunião'}${E&&E.subtitulo?' — '+E.subtitulo:''}\n`:`🏟 *Indicadores — assembleia/congresso*\n`;
+    F.lista.forEach((it,k)=>{s+=`\n*${rotuloTurno(dObj(x),k)}*\n`+(x==='r'?`Indicadores: ${it.indicadores||'—'}\nMicrofones: ${it.microfones||'—'}\n`:`${it.indicadores||'—'}\n`);});
+    const u=linkVer();if(u)s+=`\n🔔 Para o celular avisar a sua vez, abra: ${u}&aviso=1`;
+    window.open('https://wa.me/?text='+encodeURIComponent(s),'_blank');
+  };
+  $(P+'Link').onclick=()=>{const u=linkVer();if(!u)return;
+    enviarZap('🔔 Tempo Exato — abra este link, escolha o seu nome e deixe a página aberta: o celular vibra (e pode tocar um sinal) antes do seu turno.\n'+u+'&aviso=1');};
+});
+function desenharTurno(){
+  const ti=turnoAtivo();$('cTurno').hidden=!ti;if(!ti)return;
+  const ev=ehEvento(ti);
+  $('tuTit').textContent=`${ev?'🏟':'👥'} Turno ${ti.i+1} de ${ti.n}`+(ti.antes?` · começa às ${horaMin(ti.base)}`:(ti.troca!=null?` · troca em ${Math.ceil(ti.troca/60000)} min`:(ti.auto?'':' · escolhido à mão')));
+  $('tuInd').textContent=ev?String(ti.t.indicadores||'—').split('\n').join(' · '):(ti.t.indicadores||'—');
+  $('tuMicL').hidden=ev;$('tuMic').textContent=ti.t.microfones||'—';
+  $('tuProx').textContent=ti.prox?(ev?nomesDe(ti.prox.indicadores).join(', '):`${ti.prox.indicadores||'—'} · ${ti.prox.microfones||'—'}`):'último turno';
+  $('tuAuto').classList.toggle('on',ti.auto);
+}
+$('tuAnt').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:Math.max(0,ti.i-1),valor:ehEvento(ti)});};
+$('tuSeg').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:Math.min(ti.n-1,ti.i+1),valor:ehEvento(ti)});};
+$('tuAuto').onclick=()=>{const ti=turnoAtivo();if(ti)acao({acao:'turno',i:-1,valor:ehEvento(ti)});};
+setInterval(desenharTurno,1000);
+
 // ===== Compartilhar / WhatsApp (como no Zeuvastec Finance) =====
 function siteBase(){return MODO_PEER?location.origin:((window.PONTE&&PONTE.site)||'https://tempo-exato.vercel.app');}
 function enviarZap(txt){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
