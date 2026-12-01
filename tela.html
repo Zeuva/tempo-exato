@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo Exato</title>
+<link rel="icon" href="/icone.png">
+<style>
+:root{--bg:#050a16;--card:#0c1528;--line:#1c2a48;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ff8c1a;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#0d1a36 0%,var(--bg) 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 55%,color-mix(in srgb,var(--cor) 16%,transparent),transparent 70%);transition:background .6s}
+.topo{display:flex;align-items:center;gap:2vw;padding:2.2vh 3vw;border-bottom:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:.8vw;font-weight:800;letter-spacing:.18em;font-size:1.5vw;color:var(--acc)}
+.marca img{width:2.6vw;height:2.6vw}
+.reuniao{flex:1;min-width:0}
+.reuniao b{display:block;font-size:1.7vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reuniao span{display:block;font-size:1.2vw;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.relogio{font-size:2.6vw;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub)}
+.centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw;text-align:center;position:relative;z-index:1}
+.secao{font-size:1.5vw;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:1vh;min-height:2vw}
+.titulo{font-size:3.6vw;font-weight:700;line-height:1.15;max-width:90vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tempo{font-size:min(19vw,46vh);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--cor);text-shadow:0 0 6vw color-mix(in srgb,var(--cor) 45%,transparent);margin:1.5vh 0 1vh;transition:color .4s}
+.info{font-size:2.4vw;color:var(--sub);font-variant-numeric:tabular-nums}
+.info b{color:var(--txt)}
+.estado{display:inline-block;margin-top:1.4vh;font-size:1.3vw;letter-spacing:.25em;padding:.5vh 1.2vw;border:1px solid currentColor;border-radius:99px;color:var(--cor)}
+body.warn .tempo,body.warn .estado{animation:pisca 1s steps(1,end) infinite}
+@keyframes pisca{50%{opacity:.15}}
+.barra{height:1.6vh;background:#101b33;position:relative;z-index:1}
+.barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--cor);transition:width .25s linear,background .4s;box-shadow:0 0 2vh var(--cor)}
+.rodape{display:flex;align-items:center;gap:3vw;padding:2vh 3vw 3.6vh;font-size:1.6vw;color:var(--sub);position:relative;z-index:1}
+.rodape .prox{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rodape b{color:var(--txt);font-variant-numeric:tabular-nums}
+.conexao{position:fixed;right:2vw;top:50%;margin-top:-8vw;z-index:5;background:rgba(12,21,40,.92);border:1px solid var(--line);border-radius:1.2vw;padding:1.4vw;display:flex;gap:1.4vw;align-items:center;box-shadow:0 2vw 4vw rgba(0,0,0,.5);transition:opacity .4s,transform .4s}
+.conexao.oculta{opacity:0;transform:translateX(3vw);pointer-events:none}
+.conexao img{width:11vw;height:11vw;border-radius:.6vw;background:#fff;padding:.4vw}
+.conexao .txt{font-size:1.15vw;line-height:1.55;color:var(--sub);max-width:20vw}
+.conexao .txt b{color:var(--txt);display:block;font-size:1.35vw;margin-bottom:.4vw}
+.conexao .pin{font-size:2.6vw;font-weight:800;letter-spacing:.3em;color:var(--acc);font-variant-numeric:tabular-nums}
+.conexao .url{font-family:Consolas,monospace;color:var(--txt);word-break:break-all}
+.botoes{position:fixed;top:12vh;right:1.5vw;display:flex;flex-direction:column;gap:.6vw;opacity:0;transition:opacity .3s;z-index:6}
+body:hover .botoes{opacity:1}
+.botoes button{background:#0f1b33;color:var(--sub);border:1px solid var(--line);border-radius:.6vw;padding:.6vw 1vw;font-size:.95vw;cursor:pointer}
+.botoes button:hover{color:var(--txt);border-color:var(--acc)}
+body.com-qr .centro{padding-right:34vw}
+body.com-qr .tempo{font-size:min(10.5vw,34vh)}
+body.com-qr .titulo{font-size:2.5vw}
+.outro{display:block;margin:.5vw 0 .6vw;background:#16264a;color:var(--acc);border:1px solid var(--line);border-radius:.5vw;padding:.45vw .8vw;font-size:1.05vw;cursor:pointer}
+.outro[hidden]{display:none}
+.aviso-rede{position:fixed;top:12vh;left:50%;transform:translateX(-50%);background:var(--over);color:#fff;padding:.8vw 1.6vw;border-radius:.6vw;font-size:1.2vw;display:none;z-index:9}
+.marca-z{position:fixed;left:0;right:0;text-align:center;bottom:.6vh;font-size:.85vw;letter-spacing:.2em;color:var(--sub);opacity:.35;z-index:2;pointer-events:none}
+.codbox{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-size:16px}
+.codbox[hidden]{display:none}
+.codbox img{width:70px}
+.codbox p{color:var(--sub);max-width:340px;line-height:1.5}
+.codbox input{font:inherit;font-size:32px;letter-spacing:.35em;text-align:center;width:220px;background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px}
+.codbox button{font:inherit;font-weight:700;background:var(--acc);color:#02121c;border:0;border-radius:12px;padding:12px 30px;cursor:pointer}
+.codbox .erro{color:var(--over);font-size:14px;min-height:18px}
+body.remoto .botoes{display:none}
+.bCheiaCel{position:fixed;right:3vw;bottom:2vh;z-index:6;background:#0f1b33;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:none;opacity:.7}
+body.remoto .bCheiaCel{display:block}
+@media (orientation:portrait){
+  body.remoto .topo{padding:2vh 4vw}
+  body.remoto .marca{font-size:3.4vw}body.remoto .marca img{width:5vw;height:5vw}
+  body.remoto .reuniao b{font-size:3.6vw}body.remoto .reuniao span{font-size:2.8vw}
+  body.remoto .relogio{font-size:5vw}
+  body.remoto .secao{font-size:3.2vw;min-height:4vw}
+  body.remoto .titulo{font-size:6vw}
+  body.remoto .tempo{font-size:21vw}
+  body.remoto .info{font-size:4vw}
+  body.remoto .estado{font-size:3vw;padding:.6vh 3vw}
+  body.remoto .rodape{font-size:3.4vw;flex-direction:column;gap:.6vh;align-items:flex-start}
+  body.remoto .marca-z{font-size:2.3vw}
+  body.remoto .rodape{padding-bottom:4vh}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><img src="/icone.png" alt="">TEMPO EXATO</div>
+  <div class="reuniao"><b id="rTitulo">—</b><span id="rSub"></span></div>
+  <div class="relogio" id="relogio">--:--</div>
+</header>
+<main class="centro">
+  <div class="secao" id="secao"></div>
+  <div class="titulo" id="titulo">Carregando…</div>
+  <div class="tempo" id="tempo">00:00</div>
+  <div class="info" id="info"></div>
+  <div class="estado" id="estado">PAUSADO</div>
+</main>
+<div class="barra"><i id="barra"></i></div>
+<footer class="rodape">
+  <div class="prox" id="prox"></div>
+  <div>Reunião: <b id="total">00:00</b></div>
+</footer>
+
+<div class="conexao" id="conexao">
+  <img id="qr" alt="QR code para os celulares">
+  <div class="txt">
+    <b>Cronômetro nos celulares</b>
+    Aponte a câmera do celular para o QR code. O celular mostra este cronômetro; quem manda é o computador.
+    <div class="url" id="url">…</div>
+    Código do computador: <div class="pin" id="pin">------</div>
+    <div id="pStatus" style="font-size:1vw;color:var(--sub)"></div>
+  </div>
+</div>
+<div class="botoes">
+  <button id="bCheia">⛶ Tela cheia (F)</button>
+  <button id="bQr">📱 Mostrar/ocultar QR (Q)</button>
+  <button id="bSair">✕ Fechar o programa</button>
+</div>
+<button class="bCheiaCel" id="bCheiaCel">⛶ Tela cheia</button>
+<div class="marca-z">ZEUVASTEC TECHNOLOGY</div>
+<div class="aviso-rede" id="avisoRede">Sem conexão — reconectando…</div>
+<div class="codbox" id="codbox" hidden>
+  <img src="/icone.png" alt="">
+  <b style="font-size:22px">Tempo Exato</b>
+  <p>Digite o código de 6 números que aparece no computador para ver o cronômetro neste aparelho.</p>
+  <input id="codIn" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000000">
+  <button id="codOk">Ver o cronômetro</button>
+  <div class="erro" id="codMsg"></div>
+  <div style="font-size:11px;letter-spacing:.2em;color:var(--sub);opacity:.45;margin-top:20px">ZEUVASTEC TECHNOLOGY</div>
+</div>
+
+<script src="/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// No computador (porta 8090) esta é a tela da TV/projetor. No site, é a tela do celular (só mostra).
+const REMOTO=location.port!=='8090';
+if(REMOTO)document.body.classList.add('remoto');
+let E=null, desvio=0, qrManual=null, ultimoAlerta='';
+const f2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtHMS(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${f2(h)}:${f2(m)}:${f2(x)}`;}
+function fmt(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${f2(m)}:${f2(x)}`:`${f2(m)}:${f2(x)}`;}
+function fmtMin(s){if(!s)return 'livre';const m=Math.floor(s/60),x=s%60;return x?`${m}:${f2(x)}`:`${m} min`;}
+function agora(){return Date.now()+desvio;}
+function decorrido(){if(!E)return 0;return (E.acumMs+(E.rodando?agora()-E.inicioMs:0))/1000;}
+function totalReuniao(){
+  if(!E)return 0;let t=0;
+  E.partes.forEach((p,i)=>{if(i!==E.atual&&p.real)t+=p.real;});
+  return t+decorrido();
+}
+function bip(freq,dur){try{const c=bip.c||(bip.c=new AudioContext());const o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.start();o.stop(c.currentTime+dur);}catch(e){}}
+function desenhar(){
+  requestAnimationFrame(desenhar);
+  const d=new Date(agora());$('relogio').textContent=`${f2(d.getHours())}:${f2(d.getMinutes())}`;
+  if(!E)return;
+  const p=E.partes[E.atual]||{titulo:'—',seg:0,secao:''};
+  const s=decorrido(), prev=p.seg||0;
+  $('rTitulo').textContent=E.titulo||'Tempo Exato';$('rSub').textContent=E.subtitulo||'';
+  $('secao').textContent=p.secao||'';$('titulo').textContent=p.titulo;
+  $('tempo').textContent=fmtHMS(s);
+  let cls='pausa', cor='var(--pause)', estado=E.rodando?'EM ANDAMENTO':(s>0?'PAUSADO':'PRONTO');
+  if(prev>0){
+    const resta=prev-s;
+    if(resta<0){cls='over';cor='var(--over)';$('info').innerHTML=`Tempo da parte <b>${fmt(prev)}</b> · passou <b style="color:var(--over)">+${fmt(-resta)}</b>`;estado=E.rodando?'TEMPO ESGOTADO':estado;}
+    else{$('info').innerHTML=`Tempo da parte <b>${fmt(prev)}</b> · restam <b>${fmt(Math.ceil(resta))}</b>`;
+      if(E.rodando){ if(resta<=E.aviso){cls='warn';cor='var(--warn)';estado='FALTA POUCO';} else {cls='ok';cor='var(--ok)';} }}
+    $('barra').style.width=Math.min(100,s/prev*100)+'%';
+  }else{$('info').innerHTML='Cronômetro progressivo';$('barra').style.width='0%';if(E.rodando){cls='ok';cor='var(--ok)';}}
+  if(!E.rodando&&cls!=='over')cor='var(--pause)';
+  ['ok','warn','over','pausa'].forEach(c=>document.body.classList.remove(c));if(E.rodando)document.body.classList.add(cls);
+  document.documentElement.style.setProperty('--cor',cor);
+  $('estado').textContent=estado;
+  const px=E.partes[E.atual+1];
+  $('prox').innerHTML=(E.mostrarProx&&px)?`Próxima: <b>${esc(px.titulo)}</b> (${fmtMin(px.seg)})`:'';
+  $('total').textContent=fmtHMS(totalReuniao());
+  // som opcional: um bip no aviso e dois no fim do tempo
+  if(E.som&&E.rodando&&prev>0){
+    const chave=E.atual+':'+E.inicioMs;
+    if(prev-s<=0&&ultimoAlerta!==chave+'f'){ultimoAlerta=chave+'f';bip(880,.35);setTimeout(()=>bip(880,.35),450);}
+    else if(prev-s<=E.aviso&&prev-s>0&&!ultimoAlerta.startsWith(chave)){ultimoAlerta=chave+'a';bip(660,.25);}
+  }
+  const mostrar=!REMOTO&&(qrManual!==null?qrManual:!E.rodando);
+  $('conexao').classList.toggle('oculta',!mostrar);
+  document.body.classList.toggle('com-qr',mostrar);
+}
+let ultimaMsg=0;
+function receber(m){E=m.estado;desvio=m.agora-Date.now();ultimaMsg=Date.now();$('avisoRede').style.display='none';}
+function telaCheia(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+$('bCheia').onclick=telaCheia;$('bCheiaCel').onclick=telaCheia;
+
+if(!REMOTO){
+  // ===== Computador: tela da TV/projetor =====
+  const ponte=document.createElement('script');ponte.src='/ponte.js';
+  ponte.onload=()=>PONTE.aoMudar(P=>{
+    $('pStatus').textContent=P.status;
+    const u=P.linkTela();
+    if(!u){$('url').textContent='Sem internet';return;}
+    $('url').textContent=u.replace(/^https?:\/\//,'');
+    $('pin').textContent=P.codigo.slice(0,3)+' '+P.codigo.slice(3);
+    const src='/api/qr?u='+encodeURIComponent(u);
+    if($('qr').getAttribute('src')!==src)$('qr').src=src;
+  });
+  document.body.appendChild(ponte);
+  const es=new EventSource('/api/eventos');
+  es.onmessage=ev=>receber(JSON.parse(ev.data));
+  es.onerror=()=>{if(Date.now()-ultimaMsg>4000)$('avisoRede').style.display='block';};
+  setInterval(async()=>{if(Date.now()-ultimaMsg>2500){try{receber(await (await fetch('/api/estado',{cache:'no-store'})).json());}catch(e){}}},1000);
+  async function acao(a){try{await fetch('/api/acao',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)});}catch(e){}}
+  $('bQr').onclick=()=>{qrManual=!(qrManual!==null?qrManual:!(E&&E.rodando));};
+  $('bSair').onclick=async()=>{if(confirm('Fechar o Tempo Exato? Os celulares deixam de receber o cronômetro.')){await fetch('/api/sair',{method:'POST'});window.close();document.body.innerHTML='<p style="margin:auto;font-size:2vw;color:#8ea3c7">Tempo Exato fechado. Pode fechar esta janela.</p>';}};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT')return;
+    const k=e.key.toLowerCase();
+    if(k===' '){e.preventDefault();acao({acao:E&&E.rodando?'pausar':'iniciar'});}
+    else if(k==='arrowright'||k==='n')acao({acao:'proxima'});
+    else if(k==='arrowleft'||k==='p')acao({acao:'anterior'});
+    else if(k==='r'||k==='z')acao({acao:'zerar'});
+    else if(k==='f'||k==='f11'){e.preventDefault();telaCheia();}
+    else if(k==='q')$('bQr').onclick();
+    else if(k==='+'||k==='=')acao({acao:'ajustar',seg:60});
+    else if(k==='-')acao({acao:'ajustar',seg:-60});
+  });
+}else{
+  // ===== Celular: só mostra o cronômetro que o computador manda =====
+  const PARAMS=new URLSearchParams(location.search);
+  let CODIGO=(PARAMS.get('c')||'').replace(/\D/g,'');
+  try{if(CODIGO)localStorage.setItem('te_codigo',CODIGO);else CODIGO=localStorage.getItem('te_codigo')||'';}catch(e){}
+  let peer=null, conn=null, religando=null;
+  function aviso(t){const a=$('avisoRede');a.textContent=t;a.style.display=t?'block':'none';}
+  function religar(){if(religando)return;religando=setTimeout(()=>{religando=null;ligar();},3000);}
+  function ligar(){
+    if(!CODIGO){$('codbox').hidden=false;$('titulo').textContent='';return;}
+    $('codbox').hidden=true;
+    try{peer&&peer.destroy();}catch(e){}
+    if(!E)$('titulo').textContent='Conectando ao computador…';
+    peer=new Peer();
+    peer.on('open',()=>{
+      conn=peer.connect('zeuvastec-tempo-'+CODIGO,{reliable:true});
+      conn.on('open',()=>{aviso('');conn.send({t:'oi'});});
+      conn.on('data',d=>{if(d&&d.t==='estado')receber(d.m);});
+      conn.on('close',()=>{aviso('Conexão perdida — reconectando…');religar();});
+      conn.on('error',()=>religar());
+    });
+    peer.on('error',e=>{
+      if(e&&e.type==='peer-unavailable'){
+        if(!E){$('titulo').textContent='Não achei o computador '+CODIGO;$('info').textContent='Confira se o Tempo Exato está aberto no computador e se o código está certo.';}
+        else aviso('O computador saiu — tentando de novo…');
+      }else aviso('Sem internet — tentando de novo…');
+      religar();
+    });
+    peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){religar();}});
+  }
+  function entrar(){const v=$('codIn').value.replace(/\D/g,'');if(v.length!==6){$('codMsg').textContent='O código tem 6 números.';return;}
+    CODIGO=v;try{localStorage.setItem('te_codigo',v);}catch(e){}history.replaceState(null,'','?c='+v);ligar();}
+  $('codOk').onclick=entrar;$('codIn').onkeydown=e=>{if(e.key==='Enter')entrar();};
+  setInterval(()=>{if(conn&&conn.open&&Date.now()-ultimaMsg>4000)conn.send({t:'oi'});},2000);
+  // manter a tela do celular acesa
+  let trava=null;async function acesa(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')trava=await navigator.wakeLock.request('screen');}catch(e){}}
+  document.addEventListener('visibilitychange',acesa);document.addEventListener('click',acesa);acesa();
+  ligar();
+}
+desenhar();
+</script>
+</body>
+</html>
