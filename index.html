@@ -18,6 +18,13 @@ a{display:block;width:100%;max-width:340px;text-decoration:none;border-radius:16
 a small{display:block;font-weight:400;font-size:13px;margin-top:4px;opacity:.8}
 .ver{background:#3cc8ff;color:#02121c}
 .ctl{background:#111e38;color:#eaf1ff;border:1px solid #1d2b4a}
+.baixar{margin-top:26px;width:100%;max-width:340px;background:#0d172c;border:1px solid #1d2b4a;border-radius:18px;padding:18px}
+.baixar b{display:block;font-size:16px;margin-bottom:4px}
+.baixar p{margin:0 0 12px;font-size:13.5px}
+.baixar a{margin:0 0 8px;font-size:16px;padding:14px}
+.win{background:#2fe0a1;color:#03140d}
+.zap{background:#1fa855;color:#fff}
+.sh{background:#111e38;color:#eaf1ff;border:1px solid #1d2b4a}
 .z{margin-top:34px;font-size:10.5px;letter-spacing:.22em;color:#8ea3c7;opacity:.4}
 </style>
 </head>
@@ -27,12 +34,25 @@ a small{display:block;font-weight:400;font-size:13px;margin-top:4px;opacity:.8}
 <p>Cronômetro das reuniões. Quem controla é o computador; os celulares mostram o tempo.</p>
 <a class="ver" id="aVer" href="tela.html">⏱ Ver o cronômetro<small>Este celular só mostra o tempo</small></a>
 <a class="ctl" id="aCtl" href="controle.html">🎛 Controlar<small>Precisa do código de acesso de 4 números</small></a>
+<div class="baixar" id="baixar">
+  <b>💻 Programa para o computador</b>
+  <p>O Tempo Exato roda no computador do salão (Windows) e manda o cronômetro para os celulares.</p>
+  <a class="win" href="/TempoExato.exe" download>⬇ Baixar para Windows</a>
+  <a class="zap" id="aZap" href="#" target="_blank" rel="noopener">💬 Enviar pelo WhatsApp</a>
+  <a class="sh" id="aSh" href="#">📤 Compartilhar</a>
+</div>
 <div class="z">ZEUVASTEC TECHNOLOGY</div>
 <script>
 // mantém o código (?c=) e o código de acesso (#) ao escolher
 const q=location.search, h=location.hash;
 document.getElementById('aVer').href='tela.html'+q;
 document.getElementById('aCtl').href='controle.html'+q+h;
+const TXT='Tempo Exato — cronômetro das reuniões. O computador controla e o tempo aparece nos celulares. Baixe para Windows:';
+const LINK=location.origin+'/#baixar';
+document.getElementById('aZap').href='https://wa.me/?text='+encodeURIComponent(TXT+'\n'+LINK);
+document.getElementById('aSh').onclick=async e=>{e.preventDefault();
+  if(navigator.share){try{await navigator.share({title:'Tempo Exato',text:TXT,url:LINK});return;}catch(x){if(x&&x.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(TXT+' '+LINK);alert('Link copiado.');}catch(x){prompt('Copie o link:',LINK);}};
 </script>
 </body>
 </html>

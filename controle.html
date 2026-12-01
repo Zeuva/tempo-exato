@@ -25,8 +25,15 @@ header span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;ove
 .atual .tit{font-size:18px;font-weight:700;margin:6px 0 2px;line-height:1.25}
 .atual .tempo{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);line-height:1.1;letter-spacing:-.02em}
 .faixa{display:none;margin:-16px -16px 12px;border-radius:16px 16px 0 0;padding:9px;font-weight:800;letter-spacing:.12em;font-size:15px;text-transform:uppercase}
-.faixa.warn{display:block;background:var(--warn);color:#1f1000}
-.faixa.over{display:block;background:var(--over);color:#fff}
+.faixa.warn{display:block;background:var(--warn);color:#1f1000;animation:pisca 1s ease-in-out infinite}
+.faixa.over{display:block;background:var(--over);color:#fff;animation:pisca 1s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.3}}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btns button{flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 8px;font-size:14px;font-weight:600}
+.btns button.zap{background:#1fa855;border-color:#1fa855;color:#fff}
+.trava{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:12px}
+.trava[hidden]{display:none}.trava img{width:70px}.trava p{color:var(--sub);font-size:14px}
+.trava input{max-width:200px;text-align:center;font-size:28px;letter-spacing:.4em}
+.opc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}.opc:last-child{border-bottom:0}
 .atual .inf{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -172,6 +179,17 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
     <div class="toggle"><span>Mostrar a próxima parte na tela</span><input type="checkbox" id="tProx"></div>
     <div class="toggle"><span>Vibrar o celular ao acabar o tempo</span><input type="checkbox" id="tVib"></div>
   </div>
+  <div class="card" id="cardShare" hidden>
+    <b>📱 Compartilhar o cronômetro</b>
+    <p>Mande o link para outros celulares verem o cronômetro (eles só mostram o tempo).</p>
+    <div class="btns"><button class="zap" id="zapVer">💬 Enviar pelo WhatsApp</button><button id="shVer">📤 Compartilhar</button></div>
+  </div>
+  <div class="card" id="cardSeg">
+    <b>Segurança</b>
+    <p id="segTxt">Use a digital, o rosto ou o Windows Hello para abrir o controle.</p>
+    <button class="opc" id="bBio">👆 <span>Ativar biometria</span></button>
+    <button class="opc" id="bBloq" hidden>🔒 <span>Bloquear agora</span></button>
+  </div>
   <div class="card">
     <b>Dica</b>
     <p>Para abrir o controle mais rápido, use “Adicionar à tela inicial” no menu do navegador do celular. No computador também dá para usar o teclado: espaço inicia/pausa, setas mudam a parte, R zera, F tela cheia.</p>
@@ -192,14 +210,21 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
       <b>📱 Celulares que mostram o cronômetro</b>
       <p>Aponte a câmera do celular para o QR code. O celular só mostra o tempo; quem manda é este computador.</p>
       <div class="qrc" style="margin-top:10px"><img id="qrTela" alt="QR code"><div><span style="font-size:12px;color:var(--sub)">Código</span><div class="cod" id="codTela">------</div><div class="lk" id="lkTela"></div></div></div>
+      <div class="btns"><button class="zap" id="zapTela">💬 Enviar pelo WhatsApp</button><button id="shTela">📤 Compartilhar</button></div>
     </div>
     <div class="card">
       <b>🎛 Celular que controla</b>
       <p>Para um celular controlar o cronômetro (e os outros celulares). Só mostre este QR para quem vai controlar.</p>
       <div class="qrc" style="margin-top:10px"><img id="qrCtl" alt="QR code"><div><span style="font-size:12px;color:var(--sub)">Código de acesso</span><div class="cod" id="codCtl">----</div></div></div>
+      <div class="btns"><button class="zap" id="zapCtl">💬 Enviar pelo WhatsApp</button></div>
     </div>
   </div>
   <div class="card"><p id="celStatus">Preparando…</p></div>
+  <div class="card">
+    <b>💻 Compartilhar o programa</b>
+    <p>Envie o Tempo Exato para outra pessoa instalar no computador dela.</p>
+    <div class="btns"><button class="zap" id="zapProg">💬 Enviar pelo WhatsApp</button><button id="shProg">📤 Compartilhar</button><button id="cpProg">🔗 Copiar link</button></div>
+  </div>
   <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
 </section>
 
@@ -230,6 +255,16 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
   <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
 </div>
 
+<div class="trava" id="trava" hidden>
+  <img src="/icone.png" alt="">
+  <h2>Tempo Exato</h2>
+  <p>Entre com a biometria ou use o código de acesso</p>
+  <button class="acao" id="tBio" style="max-width:260px">👆 Entrar com biometria</button>
+  <input id="tPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····">
+  <p class="msg erro" id="tMsg"></p>
+  <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
+</div>
+
 <div class="dialogo" id="dlg">
   <div class="cx">
     <b id="dTit">Editar parte</b>
@@ -243,7 +278,9 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
   </div>
 </div>
 
-<script src="peerjs.min.js"></script>
+<script src="/peerjs.min.js"></script>
+<script src="/acordado.js"></script>
+<script src="/bio.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const f2=n=>String(n).padStart(2,'0');
@@ -434,6 +471,66 @@ $('dSalvar').onclick=async()=>{
 };
 $('dRemover').onclick=async()=>{if(confirm('Remover esta parte?')){await acao({acao:'remover',i:editando});$('dlg').classList.remove('on');}};
 setInterval(()=>{if(E)relatorio();},1000);
+// ===== Compartilhar / WhatsApp (como no Zeuvastec Finance) =====
+function siteBase(){return MODO_PEER?location.origin:((window.PONTE&&PONTE.site)||'https://tempo-exato.vercel.app');}
+function enviarZap(txt){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+async function compartilhar(titulo,txt,url){
+  if(navigator.share){try{await navigator.share({title:titulo,text:txt,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  copiar(txt+' '+url);
+}
+async function copiar(s){try{await navigator.clipboard.writeText(s);alert('Link copiado. É só colar onde quiser.');}catch(e){prompt('Copie o link:',s);}}
+const TXT_VER='⏱ Acompanhe o cronômetro da reunião no seu celular (Tempo Exato):';
+const TXT_PROG='Tempo Exato — cronômetro das reuniões. O computador controla e o tempo aparece nos celulares. Baixe para Windows:';
+function linkVer(){return MODO_PEER?(CODIGO?location.origin+'/tela.html?c='+CODIGO:''):(window.PONTE?PONTE.linkTela():'');}
+function linkProg(){return siteBase()+'/#baixar';}
+$('zapTela').onclick=()=>{const u=linkVer();if(u)enviarZap(TXT_VER+'\n'+u);};
+$('shTela').onclick=()=>{const u=linkVer();if(u)compartilhar('Tempo Exato',TXT_VER,u);};
+$('zapVer').onclick=$('zapTela').onclick;$('shVer').onclick=$('shTela').onclick;
+$('zapCtl').onclick=()=>{const u=window.PONTE&&PONTE.linkControle();if(!u)return;
+  if(confirm('Quem receber este link vai CONTROLAR o cronômetro. Enviar mesmo assim?'))enviarZap('🎛 Controle do cronômetro da reunião (Tempo Exato). Não repasse este link:\n'+u);};
+$('zapProg').onclick=()=>enviarZap(TXT_PROG+'\n'+linkProg());
+$('shProg').onclick=()=>compartilhar('Tempo Exato',TXT_PROG,linkProg());
+$('cpProg').onclick=()=>copiar(linkProg());
+if(MODO_PEER)$('cardShare').hidden=false;
+
+// ===== Biometria (como no Zeuvastec Finance) =====
+let pinTrava='';
+async function codigoAcesso(){
+  if(MODO_PEER)return pin;
+  try{return (await (await fetch('/api/info',{cache:'no-store'})).json()).pin||'';}catch(e){return '';}
+}
+function destravar(){$('trava').hidden=true;$('tMsg').textContent='';$('tPin').value='';}
+async function travar(){
+  if(!BIO.ativa())return;
+  if(MODO_PEER&&!pin)return; // ainda não tem o código de acesso: a caixa do código já protege
+  $('trava').hidden=false;
+  setTimeout(entrarBio,300);
+}
+async function entrarBio(){
+  try{await BIO.verificar();destravar();}
+  catch(e){$('tMsg').textContent='Biometria não confirmada. Tente de novo ou digite o código de acesso.';}
+}
+$('tBio').onclick=entrarBio;
+$('tPin').oninput=async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;
+  if(v.length===4){if(v===await codigoAcesso())destravar();else{$('tMsg').textContent='Código incorreto.';e.target.value='';}}};
+function mostrarBio(){
+  const on=BIO.ativa();
+  $('bBio').querySelector('span').textContent=on?'Desativar biometria':'Ativar biometria';
+  $('bBloq').hidden=!on;
+}
+$('bBio').onclick=async()=>{
+  if(BIO.ativa()){if(confirm('Desativar a biometria neste aparelho?')){BIO.desativar();mostrarBio();}return;}
+  try{await BIO.ativar();await BIO.verificar();mostrarBio();alert('Biometria ativada. Na próxima vez, o controle abre com a sua digital, rosto ou Windows Hello.');}
+  catch(e){BIO.desativar();mostrarBio();alert('Não foi possível ativar a biometria neste aparelho.');}
+};
+$('bBloq').onclick=()=>{$('trava').hidden=false;};
+let saiuEm=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saiuEm=Date.now();else if(saiuEm&&Date.now()-saiuEm>5*60*1000)travar();});
+BIO.checar().then(ok=>{
+  if(!ok){$('segTxt').textContent='Este aparelho não tem biometria disponível (digital, rosto ou Windows Hello).';$('bBio').hidden=true;BIO.desativar();}
+  mostrarBio();if(ok)travar();
+});
+
 function entrarCodigo(){const v=$('codIn').value.replace(/\D/g,'');if(v.length!==6){$('codMsg').textContent='O código tem 6 números.';return;}CODIGO=v;try{localStorage.setItem('te_codigo',v);}catch(e){}peerConectar();}
 $('codOk').onclick=entrarCodigo;$('codIn').onkeydown=e=>{if(e.key==='Enter')entrarCodigo();};
 if(MODO_PEER){$('soVer').hidden=false;$('soVer').href='tela.html'+(CODIGO?'?c='+CODIGO:'');$('bSairPin').textContent='Trocar o código do computador';$('bSairPin').onclick=()=>{try{localStorage.removeItem('te_codigo');}catch(e){}CODIGO='';try{peer&&peer.destroy();}catch(e){}$('codIn').value='';$('codbox').hidden=false;};

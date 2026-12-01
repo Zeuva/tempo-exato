@@ -28,6 +28,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .faixa{display:none;width:100%;text-align:center;font-weight:800;letter-spacing:.14em;font-size:3.4vw;padding:1.6vh 2vw;position:relative;z-index:3;text-transform:uppercase}
 .faixa.warn{display:block;background:var(--warn);color:#1f1000;box-shadow:0 0 4vh color-mix(in srgb,var(--warn) 55%,transparent)}
 .faixa.over{display:block;background:var(--over);color:#fff;box-shadow:0 0 4vh color-mix(in srgb,var(--over) 55%,transparent)}
+.faixa.warn,.faixa.over{animation:piscaF 1s ease-in-out infinite}
+@keyframes piscaF{50%{opacity:.25}}
+.cel-btns{position:fixed;right:3vw;bottom:2vh;z-index:6;display:none;gap:8px}
+body.remoto .cel-btns{display:flex}
+.cel-btns button{background:#0f1b33;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;opacity:.75}
+.dica-acesa{position:fixed;left:50%;transform:translateX(-50%);top:14vh;z-index:8;background:#16264a;color:var(--txt);border:1px solid var(--acc);border-radius:12px;padding:10px 16px;font-size:14px;display:none}
 .barra{height:1.6vh;background:#101b33;position:relative;z-index:1}
 .barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--cor);transition:width .25s linear,background .4s;box-shadow:0 0 2vh var(--cor)}
 .rodape{display:flex;align-items:center;gap:3vw;padding:2vh 3vw 3.6vh;font-size:1.6vw;color:var(--sub);position:relative;z-index:1}
@@ -59,8 +65,6 @@ body.com-qr .titulo{font-size:2.5vw}
 .codbox button{font:inherit;font-weight:700;background:var(--acc);color:#02121c;border:0;border-radius:12px;padding:12px 30px;cursor:pointer}
 .codbox .erro{color:var(--over);font-size:14px;min-height:18px}
 body.remoto .botoes{display:none}
-.bCheiaCel{position:fixed;right:3vw;bottom:2vh;z-index:6;background:#0f1b33;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:none;opacity:.7}
-body.remoto .bCheiaCel{display:block}
 @media (orientation:portrait){
   body.remoto .topo{padding:2vh 4vw}
   body.remoto .marca{font-size:3.4vw}body.remoto .marca img{width:5vw;height:5vw}
@@ -113,7 +117,8 @@ body.remoto .bCheiaCel{display:block}
   <button id="bQr">📱 Mostrar/ocultar QR (Q)</button>
   <button id="bSair">✕ Fechar o programa</button>
 </div>
-<button class="bCheiaCel" id="bCheiaCel">⛶ Tela cheia</button>
+<div class="cel-btns"><button id="bShare">📤 Enviar</button><button id="bCheiaCel">⛶ Tela cheia</button></div>
+<div class="dica-acesa" id="dicaAcesa">Toque na tela para ela ficar sempre acesa</div>
 <div class="marca-z">ZEUVASTEC TECHNOLOGY</div>
 <div class="aviso-rede" id="avisoRede">Sem conexão — reconectando…</div>
 <div class="codbox" id="codbox" hidden>
@@ -127,6 +132,7 @@ body.remoto .bCheiaCel{display:block}
 </div>
 
 <script src="/peerjs.min.js"></script>
+<script src="/acordado.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 // No computador (porta 8090) esta é a tela da TV/projetor. No site, é a tela do celular (só mostra).
@@ -254,9 +260,13 @@ if(!REMOTO){
     CODIGO=v;try{localStorage.setItem('te_codigo',v);}catch(e){}history.replaceState(null,'','?c='+v);ligar();}
   $('codOk').onclick=entrar;$('codIn').onkeydown=e=>{if(e.key==='Enter')entrar();};
   setInterval(()=>{if(conn&&conn.open&&Date.now()-ultimaMsg>4000)conn.send({t:'oi'});},2000);
-  // manter a tela do celular acesa
-  let trava=null;async function acesa(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')trava=await navigator.wakeLock.request('screen');}catch(e){}}
-  document.addEventListener('visibilitychange',acesa);document.addEventListener('click',acesa);acesa();
+  // tela sempre acesa (acordado.js); se o navegador pedir um toque, avisa
+  setTimeout(()=>TELA_ACESA.aoMudar(ok=>{$('dicaAcesa').style.display=ok?'none':'block';}),2500);
+  $('bShare').onclick=async()=>{
+    const u=location.origin+'/tela.html?c='+CODIGO, txt='⏱ Acompanhe o cronômetro da reunião no seu celular (Tempo Exato):';
+    if(navigator.share){try{await navigator.share({title:'Tempo Exato',text:txt,url:u});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+u),'_blank');
+  };
   ligar();
 }
 desenhar();
