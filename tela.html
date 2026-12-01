@@ -122,6 +122,10 @@ body.remoto .botoes{display:none}
   body.remoto .marca-z{font-size:2.3vw}
   body.remoto .rodape{padding-bottom:2vh}
 }
+
+/* botões mudam de cor quando tocados */
+button,a.ver,a.ctl,a.win,a.zap,a.sh,.chips button,.item{-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .12s ease,background-color .12s ease,box-shadow .12s ease}
+button:active,button.tocado,a.tocado,.item.tocado{transform:scale(.95);filter:brightness(1.25);background-image:linear-gradient(rgba(60,200,255,.38),rgba(60,200,255,.38))!important;border-color:#3cc8ff!important;box-shadow:0 0 0 3px rgba(60,200,255,.55),0 0 18px rgba(60,200,255,.45)!important}
 </style>
 </head>
 <body>
@@ -447,6 +451,10 @@ if(!REMOTO){
   ligar();
 }
 desenhar();
+</script>
+<script>
+// destaque ao tocar (no celular o :active às vezes não aparece)
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,a,.item');if(!b)return;b.classList.add('tocado');setTimeout(()=>b.classList.remove('tocado'),260);},{passive:true});
 </script>
 </body>
 </html>
