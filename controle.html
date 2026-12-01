@@ -44,7 +44,7 @@ header span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;ove
 .trow h4{font-size:13px;color:var(--acc);font-weight:700}
 .trow input,.trow textarea{padding:9px 11px;font-size:15px}
 textarea{width:100%;font:inherit;background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:12px;resize:vertical}
-.dl{display:flex;align-items:center;gap:8px}.dl span{min-width:118px;font-size:13px;color:var(--sub)}
+.dl{display:flex;align-items:center;gap:8px}.dl span{min-width:112px;font-size:13px;color:var(--sub)}
 .opc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}.opc:last-child{border-bottom:0}
 .atual .inf{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
@@ -558,11 +558,24 @@ function desenharForm(x){
   const box=$(P+'Turnos');box.innerHTML='';
   F.lista.forEach((it,k)=>{
     const r=document.createElement('div');r.className='trow';
-    r.innerHTML=x==='r'
-      ?`<h4></h4><div class="dl"><span>👥 Indicadores</span><input placeholder="ex.: João e Pedro" data-c="indicadores"></div><div class="dl"><span>🎤 Microfones</span><input placeholder="ex.: Lucas e Marcos" data-c="microfones"></div>`
-      :`<h4></h4><textarea rows="3" data-c="indicadores" placeholder="Uma linha por posto. Ex.:&#10;Entrada principal: João, Pedro, Marcos&#10;Estacionamento: Lucas, André"></textarea>`;
+    if(x==='r'){
+      // dois indicadores e dois microfones volantes por turno
+      r.innerHTML=`<h4></h4>
+        <div class="dl"><span>👥 Indicador 1</span><input data-c="indicadores" data-n="0" placeholder="Nome"></div>
+        <div class="dl"><span>👥 Indicador 2</span><input data-c="indicadores" data-n="1" placeholder="Nome"></div>
+        <div class="dl"><span>🎤 Microfone 1</span><input data-c="microfones" data-n="0" placeholder="Nome"></div>
+        <div class="dl"><span>🎤 Microfone 2</span><input data-c="microfones" data-n="1" placeholder="Nome"></div>`;
+      const partes={indicadores:nomesDe(it.indicadores),microfones:nomesDe(it.microfones)};
+      ['indicadores','microfones'].forEach(c=>{if(partes[c].length>2)partes[c]=[partes[c][0],partes[c].slice(1).join(', ')];});
+      r.querySelectorAll('input').forEach(inp=>{
+        const c=inp.dataset.c,n=+inp.dataset.n;inp.value=partes[c][n]||'';
+        inp.oninput=()=>{F.ed=true;partes[c][n]=inp.value.trim();F.lista[k][c]=[partes[c][0],partes[c][1]].filter(Boolean).join(' e ');};
+      });
+    }else{
+      r.innerHTML=`<h4></h4><textarea rows="3" data-c="indicadores" placeholder="Uma linha por posto. Ex.:&#10;Entrada principal: João, Pedro, Marcos&#10;Estacionamento: Lucas, André"></textarea>`;
+      r.querySelectorAll('textarea').forEach(inp=>{inp.value=it[inp.dataset.c];inp.oninput=()=>{F.ed=true;F.lista[k][inp.dataset.c]=inp.value;};});
+    }
     r.querySelector('h4').textContent=rotuloTurno(dObj(x),k);
-    r.querySelectorAll('input,textarea').forEach(inp=>{inp.value=it[inp.dataset.c];inp.oninput=()=>{F.ed=true;F.lista[k][inp.dataset.c]=inp.value;};});
     box.appendChild(r);
   });
 }
