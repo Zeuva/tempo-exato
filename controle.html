@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tempo Exato · Controle</title>
+<link rel="icon" href="/icone.png">
+<link rel="apple-touch-icon" href="/icone.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#050a16;--card:#0d172c;--card2:#111e38;--line:#1d2b4a;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ffc233;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 76px)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(5,10,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header img{width:28px;height:28px}
+header .t{flex:1;min-width:0}
+header b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--over);box-shadow:0 0 8px var(--over)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pag{display:none;padding:14px 14px 0}.pag.ativa{display:block}
+.atual{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;border-top:4px solid var(--cor);transition:border-color .3s}
+.atual .sec{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);min-height:14px}
+.atual .tit{font-size:18px;font-weight:700;margin:6px 0 2px;line-height:1.25}
+.atual .tempo{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);line-height:1.1;letter-spacing:-.02em}
+.atual .inf{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.b{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 6px;font-weight:600;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .08s,background .15s}
+.b:active{transform:scale(.96)}
+.b i{font-style:normal;font-size:24px;line-height:1}
+.b.grande{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;font-size:20px;padding:18px;background:var(--ok);color:#03140d;border:0}
+.b.grande.pausar{background:var(--warn);color:#1d1400}
+.b.peq{padding:10px 4px;font-size:13px}
+.sub-ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);margin:20px 4px 8px}
+.lista{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.item.sel{border-color:var(--acc);background:#0f2140}
+.item .n{flex:1;min-width:0}
+.item .n b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .n span{font-size:11.5px;color:var(--sub)}
+.item .tm{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);white-space:nowrap}
+.item .tm b{display:block;font-size:14px;color:var(--txt)}
+.item .tm .over{color:var(--over)}.item .tm .ok{color:var(--ok)}
+.item .ed{background:none;color:var(--sub);font-size:18px;padding:4px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card p{font-size:13.5px;color:var(--sub);line-height:1.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#091226;border-radius:12px;padding:4px;margin:10px 0}
+.seg button{background:none;padding:10px;border-radius:9px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--acc);color:#02121c;font-weight:700}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;background:#091226;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.acao{width:100%;margin-top:12px;background:var(--acc);color:#02121c;font-weight:700;border-radius:14px;padding:14px;font-size:16px}
+.acao.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.acao.perigo{background:transparent;color:var(--over);border:1px solid var(--over)}
+.msg{font-size:13.5px;margin-top:10px;color:var(--sub)}.msg.erro{color:var(--over)}
+.prev{margin-top:10px}
+.tab{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(8,14,28,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px);z-index:9}
+.tab button{background:none;color:var(--sub);font-size:11.5px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab button i{font-style:normal;font-size:21px}
+.tab button.on{color:var(--acc)}
+.rel{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rel th,.rel td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+.rel th:first-child,.rel td:first-child{text-align:left}
+.rel th{color:var(--sub);font-weight:600;font-size:12px}
+.rel .over{color:var(--over)}.rel .ok{color:var(--ok)}
+.pinbox{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.pinbox[hidden]{display:none}
+.pinbox img{width:70px;margin-bottom:14px}
+.pinbox h2{font-size:22px;margin-bottom:6px}
+.pinbox p{color:var(--sub);font-size:14px;margin-bottom:18px;line-height:1.5}
+.pinbox input{max-width:220px;text-align:center;font-size:32px;letter-spacing:.4em}
+.dialogo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:30}
+.dialogo.on{display:flex}
+.dialogo .cx{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.linha{display:flex;gap:8px}.linha>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips button{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:13.5px}
+.chips button.on{border-color:var(--acc);color:var(--acc)}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.toggle input{width:auto;transform:scale(1.4)}
+</style>
+</head>
+<body>
+<header>
+  <img src="/icone.png" alt="">
+  <div class="t"><b id="hTit">Tempo Exato</b><span id="hSub">Conectando…</span></div>
+  <div class="dot" id="dot" title="Conexão"></div>
+</header>
+
+<!-- ===== CRONÔMETRO ===== -->
+<section class="pag ativa" id="pCrono">
+  <div class="atual">
+    <div class="sec" id="aSec"></div>
+    <div class="tit" id="aTit">—</div>
+    <div class="tempo" id="aTempo">00:00</div>
+    <div class="inf" id="aInf"></div>
+  </div>
+  <div class="ctl">
+    <button class="b grande" id="bPlay"><i>▶</i><span>Iniciar</span></button>
+    <button class="b" id="bAnt"><i>⏮</i>Anterior</button>
+    <button class="b" id="bZerar"><i>↺</i>Zerar</button>
+    <button class="b" id="bProx"><i>⏭</i>Próxima</button>
+  </div>
+  <div class="sub-ctl">
+    <button class="b peq" data-aj="-60">−1 min</button>
+    <button class="b peq" data-aj="-30">−30 s</button>
+    <button class="b peq" data-aj="30">+30 s</button>
+    <button class="b peq" data-aj="60">+1 min</button>
+  </div>
+  <h3>Partes · toque para escolher</h3>
+  <div class="lista" id="lista"></div>
+  <button class="acao sec" id="bAdd" style="margin-top:10px">＋ Adicionar parte</button>
+</section>
+
+<!-- ===== PROGRAMAÇÃO ===== -->
+<section class="pag" id="pProg">
+  <div class="card">
+    <b>Programação do jw.org</b>
+    <p>Escolha a reunião e a data. O programa busca as partes e os tempos na Biblioteca On-line (precisa de internet no computador).</p>
+    <div class="seg" id="segReuniao"><button data-r="meio" class="on">Meio de semana</button><button data-r="fim">Fim de semana</button></div>
+    <label for="data">Data da reunião</label>
+    <input type="date" id="data">
+    <button class="acao" id="bBuscar">Buscar no jw.org</button>
+    <div class="msg" id="mBusca"></div>
+    <div class="prev" id="prevBusca"></div>
+  </div>
+  <div class="card">
+    <b>Cronômetro livre</b>
+    <p>Para ensaios, discursos avulsos ou qualquer outro uso. Deixe 0 para só contar o tempo.</p>
+    <label for="lTit">Nome</label><input id="lTit" placeholder="Ex.: Discurso de 5 minutos">
+    <label>Tempo previsto</label>
+    <div class="chips" id="chipsLivre"><button data-m="0" class="on">Sem limite</button><button data-m="2">2 min</button><button data-m="4">4 min</button><button data-m="5">5 min</button><button data-m="10">10 min</button><button data-m="15">15 min</button><button data-m="30">30 min</button></div>
+    <button class="acao sec" id="bLivre">Usar cronômetro livre</button>
+  </div>
+</section>
+
+<!-- ===== RELATÓRIO ===== -->
+<section class="pag" id="pRel">
+  <div class="card">
+    <b id="relTit">Relatório da reunião</b>
+    <p id="relSub"></p>
+    <table class="rel" id="relTab"></table>
+    <p class="msg" id="relTot"></p>
+  </div>
+  <button class="acao perigo" id="bRecomecar">Recomeçar a reunião (apaga os tempos)</button>
+</section>
+
+<!-- ===== AJUSTES ===== -->
+<section class="pag" id="pAjustes">
+  <div class="card">
+    <b>Aviso amarelo</b>
+    <p>Quanto tempo antes do fim a tela fica amarela.</p>
+    <div class="chips" id="chipsAviso"><button data-s="15">15 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></div>
+  </div>
+  <div class="card">
+    <div class="toggle"><span>Bip na tela ao acabar o tempo</span><input type="checkbox" id="tSom"></div>
+    <div class="toggle"><span>Mostrar a próxima parte na tela</span><input type="checkbox" id="tProx"></div>
+    <div class="toggle"><span>Vibrar o celular ao acabar o tempo</span><input type="checkbox" id="tVib"></div>
+  </div>
+  <div class="card">
+    <b>Dica</b>
+    <p>Para abrir o controle mais rápido, use “Adicionar à tela inicial” no menu do navegador do celular. No computador também dá para usar o teclado: espaço inicia/pausa, setas mudam a parte, R zera, F tela cheia.</p>
+  </div>
+  <button class="acao sec" id="bSairPin">Esquecer o código de acesso deste celular</button>
+</section>
+
+<nav class="tab">
+  <button data-p="pCrono" class="on"><i>⏱</i>Cronômetro</button>
+  <button data-p="pProg"><i>📅</i>Programação</button>
+  <button data-p="pRel"><i>📋</i>Relatório</button>
+  <button data-p="pAjustes"><i>⚙</i>Ajustes</button>
+</nav>
+
+<div class="pinbox" id="codbox" hidden>
+  <img src="/icone.png" alt="">
+  <h2>Tempo Exato</h2>
+  <p>Digite o código de 6 números que aparece na tela do computador, embaixo do QR code.</p>
+  <input id="codIn" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000000">
+  <button class="acao" id="codOk" style="max-width:220px">Conectar</button>
+  <p class="msg erro" id="codMsg"></p>
+</div>
+<div class="pinbox" id="pinbox" hidden>
+  <img src="/icone.png" alt="">
+  <h2>Tempo Exato</h2>
+  <p>Digite o código de acesso de 4 números que aparece na tela do computador.</p>
+  <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code">
+  <p class="msg erro" id="pinMsg"></p>
+</div>
+
+<div class="dialogo" id="dlg">
+  <div class="cx">
+    <b id="dTit">Editar parte</b>
+    <label for="dNome">Nome da parte</label><input id="dNome">
+    <div class="linha">
+      <div><label for="dMin">Minutos</label><input id="dMin" type="number" min="0" max="180" inputmode="numeric"></div>
+      <div><label for="dSeg">Segundos</label><input id="dSeg" type="number" min="0" max="59" inputmode="numeric"></div>
+    </div>
+    <button class="acao" id="dSalvar">Salvar</button>
+    <div class="linha"><button class="acao perigo" id="dRemover">Remover</button><button class="acao sec" id="dCancelar">Cancelar</button></div>
+  </div>
+</div>
+
+<script src="peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const f2=n=>String(n).padStart(2,'0');
+function fmtHMS(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${f2(h)}:${f2(m)}:${f2(x)}`;}
+function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${f2(m)}:${f2(x)}`:`${f2(m)}:${f2(x)}`;}
+function fmtMin(s){if(!s)return 'livre';const m=Math.floor(s/60),x=s%60;return x?`${m}:${f2(x)}`:`${m} min`;}
+let E=null, desvio=0, pin=localStorage.getItem('te_pin')||'', reuniaoSel='meio', livreMin=0, editando=-1, vibrou='';
+const hashPin=(location.hash||'').replace('#','');
+if(/^\d{4}$/.test(hashPin)){pin=hashPin;localStorage.setItem('te_pin',pin);history.replaceState(null,'',location.pathname);}
+
+// ===== Transporte =====
+// Pelo site na internet (Vercel): ligação direta com o computador via PeerJS (WebRTC), como o Robô.
+// Pela rede local (página servida pelo próprio Tempo Exato, porta 8090): pedidos HTTP normais.
+const PARAMS=new URLSearchParams(location.search);
+const MODO_PEER=location.port!=='8090';
+let CODIGO=(PARAMS.get('c')||'').replace(/\D/g,'');
+try{if(CODIGO)localStorage.setItem('te_codigo',CODIGO);else CODIGO=localStorage.getItem('te_codigo')||'';}catch(e){}
+let peer=null, conn=null, pend={}, seq=0, religando=null;
+function statusTopo(t){$('hSub').textContent=t;}
+function religar(){if(religando)return;religando=setTimeout(()=>{religando=null;peerConectar();},3000);}
+function peerConectar(){
+  if(!CODIGO){$('codbox').hidden=false;return;}
+  $('codbox').hidden=true;
+  try{peer&&peer.destroy();}catch(e){}
+  statusTopo('Conectando ao computador…');
+  peer=new Peer();
+  peer.on('open',()=>{
+    conn=peer.connect('zeuvastec-tempo-'+CODIGO,{reliable:true});
+    conn.on('open',()=>{conn.send({t:'oi'});});
+    conn.on('data',d=>{if(!d)return;if(d.t==='estado')receber(d.m);else if(d.t==='resp'&&pend[d.id]){pend[d.id](d.r);delete pend[d.id];}});
+    conn.on('close',()=>{$('dot').classList.remove('on');statusTopo('Conexão perdida — reconectando…');religar();});
+    conn.on('error',()=>religar());
+  });
+  peer.on('error',e=>{
+    $('dot').classList.remove('on');
+    if(e&&e.type==='peer-unavailable')statusTopo('Não achei o computador '+CODIGO+'. Confira se o Tempo Exato está aberto e o código está certo.');
+    else statusTopo('Sem conexão — tentando de novo…');
+    religar();
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){religar();}});
+}
+function pedido(t,dados){
+  return new Promise((ok,falha)=>{
+    if(!conn||!conn.open){falha(new Error('sem conexão'));return;}
+    const id=++seq;pend[id]=ok;conn.send(Object.assign({t,id},dados));
+    setTimeout(()=>{if(pend[id]){delete pend[id];falha(new Error('sem resposta'));}},30000);
+  });
+}
+async function api(caminho,corpo){
+  if(MODO_PEER){
+    if(caminho.startsWith('/api/acao'))return pedido('acao',{d:corpo});
+    if(caminho.startsWith('/api/programacao'))return pedido('prog',{q:caminho.split('?')[1]||''});
+    return {};
+  }
+  const op={headers:{'X-Pin':pin}};
+  if(corpo){op.method='POST';op.headers['Content-Type']='application/json';op.body=JSON.stringify(corpo);}
+  const r=await fetch(caminho,op);
+  if(r.status===403){pedirPin();throw new Error('código');}
+  return r.json();
+}
+const acao=a=>api('/api/acao',a).then(r=>{if(r&&r.ok===false&&r.erro)alert(r.erro);buscarEstado();return r;}).catch(()=>{});
+async function conferirPin(){
+  try{const r=await (await fetch('/api/pin',{headers:{'X-Pin':pin}})).json(); if(r.ok){$('pinbox').hidden=true;return true;}}catch(e){}
+  pedirPin();return false;
+}
+function pedirPin(){$('pinbox').hidden=false;$('pinIn').value='';setTimeout(()=>$('pinIn').focus(),100);}
+$('pinIn').oninput=async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===4){pin=v;if(await conferirPin()){localStorage.setItem('te_pin',pin);}else{$('pinMsg').textContent='Código incorreto. Confira na tela do computador.';}}};
+
+function decorrido(){if(!E)return 0;return (E.acumMs+(E.rodando?Date.now()+desvio-E.inicioMs:0))/1000;}
+function corDe(p,s,rodando){
+  if(!p||!p.seg){return rodando?'var(--ok)':'var(--pause)';}
+  const r=p.seg-s; if(r<0)return 'var(--over)'; if(!rodando)return 'var(--pause)'; return r<=E.aviso?'var(--warn)':'var(--ok)';
+}
+function tick(){
+  requestAnimationFrame(tick);
+  if(!E)return;
+  const p=E.partes[E.atual], s=decorrido();
+  $('aTempo').textContent=fmtHMS(Math.floor(s));
+  const cor=corDe(p,s,E.rodando);document.documentElement.style.setProperty('--cor',cor);
+  if(p&&p.seg){const r=p.seg-s;$('aInf').innerHTML=r>=0?`de ${fmt(p.seg)} · restam ${fmt(Math.ceil(r))}`:`de ${fmt(p.seg)} · <b style="color:var(--over)">passou +${fmt(-r)}</b>`;
+    if(r<0&&E.rodando&&$('tVib').checked){const k=E.atual+':'+E.inicioMs;if(vibrou!==k){vibrou=k;navigator.vibrate?.([300,150,300]);}}}
+  else $('aInf').textContent='Cronômetro progressivo';
+}
+function render(){
+  if(!E)return;
+  $('hTit').textContent=E.titulo||'Tempo Exato';$('hSub').textContent=E.subtitulo||'';
+  const p=E.partes[E.atual]||{};
+  $('aSec').textContent=p.secao||'';$('aTit').textContent=p.titulo||'—';
+  const bp=$('bPlay');bp.classList.toggle('pausar',E.rodando);bp.innerHTML=E.rodando?'<i>⏸</i><span>Pausar</span>':'<i>▶</i><span>'+(decorrido()>0?'Continuar':'Iniciar')+'</span>';
+  const L=$('lista');L.innerHTML='';
+  E.partes.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='item'+(i===E.atual?' sel':'');
+    let real='';if(q.real!=null){const dif=q.seg?q.real-q.seg:0;real=`<b class="${q.seg&&dif>0?'over':'ok'}">${fmt(q.real)}</b>`;}
+    d.innerHTML=`<div class="n"><b></b><span></span></div><div class="tm">${real}${fmtMin(q.seg)}</div><button class="ed" aria-label="Editar">✎</button>`;
+    d.querySelector('.n b').textContent=q.titulo;d.querySelector('.n span').textContent=q.secao||'';
+    d.onclick=e=>{if(e.target.classList.contains('ed')){abrirEdicao(i);return;} if(i===E.atual)return;
+      if(E.rodando&&!confirm('O cronômetro está rodando. Mudar para “'+q.titulo+'”?'))return; acao({acao:'selecionar',i});};
+    L.appendChild(d);
+  });
+  document.querySelectorAll('#chipsAviso button').forEach(b=>b.classList.toggle('on',+b.dataset.s===E.aviso));
+  $('tSom').checked=!!E.som;$('tProx').checked=!!E.mostrarProx;
+  relatorio();
+}
+function relatorio(){
+  $('relTit').textContent=E.titulo||'Relatório';$('relSub').textContent=E.subtitulo||'';
+  let h='<tr><th>Parte</th><th>Previsto</th><th>Real</th><th>Dif.</th></tr>',tp=0,tr=0;
+  E.partes.forEach((q,i)=>{
+    let real=q.real; if(i===E.atual&&decorrido()>0)real=Math.floor(decorrido());
+    const dif=(real!=null&&q.seg)?real-q.seg:null; tp+=q.seg||0; if(real!=null)tr+=real;
+    h+=`<tr><td></td><td>${q.seg?fmt(q.seg):'—'}</td><td>${real!=null?fmt(real):'—'}</td><td class="${dif>0?'over':'ok'}">${dif==null?'':(dif>0?'+':'−')+fmt(Math.abs(dif))}</td></tr>`;
+  });
+  $('relTab').innerHTML=h;
+  [...$('relTab').querySelectorAll('tr')].slice(1).forEach((tr_,i)=>tr_.firstChild.textContent=E.partes[i].titulo);
+  $('relTot').textContent=`Previsto: ${fmt(tp)} · Usado até agora: ${fmt(tr)}`;
+}
+let ultimaMsg=0, versaoVista=-1;
+function receber(m){desvio=m.agora-Date.now();ultimaMsg=Date.now();$('dot').classList.add('on');if(m.estado.versao!==versaoVista||!E){E=m.estado;versaoVista=E.versao;render();}else E=m.estado;}
+async function buscarEstado(){if(MODO_PEER){if(conn&&conn.open)conn.send({t:'oi'});return;}try{receber(await (await fetch('/api/estado',{cache:'no-store'})).json());}catch(e){}}
+function conectar(){
+  const es=new EventSource('/api/eventos');
+  es.onmessage=ev=>receber(JSON.parse(ev.data));
+  es.onerror=()=>{if(Date.now()-ultimaMsg>5000){$('dot').classList.remove('on');$('hSub').textContent='Sem conexão com o computador — confira se o Tempo Exato está aberto';}};
+  setInterval(()=>{if(Date.now()-ultimaMsg>2500)buscarEstado();},1000);
+}
+$('bPlay').onclick=()=>acao({acao:E&&E.rodando?'pausar':'iniciar'});
+$('bProx').onclick=()=>acao({acao:'proxima'});
+$('bAnt').onclick=()=>acao({acao:'anterior'});
+$('bZerar').onclick=()=>{if(decorrido()<1||confirm('Zerar o tempo desta parte?'))acao({acao:'zerar'});};
+document.querySelectorAll('[data-aj]').forEach(b=>b.onclick=()=>acao({acao:'ajustar',seg:+b.dataset.aj,i:-1}));
+document.querySelectorAll('.tab button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pag').forEach(p=>p.classList.toggle('ativa',p.id===b.dataset.p));scrollTo(0,0);});
+document.querySelectorAll('#segReuniao button').forEach(b=>b.onclick=()=>{reuniaoSel=b.dataset.r;document.querySelectorAll('#segReuniao button').forEach(x=>x.classList.toggle('on',x===b));$('prevBusca').innerHTML='';$('mBusca').textContent='';});
+const hoje=new Date();$('data').value=`${hoje.getFullYear()}-${f2(hoje.getMonth()+1)}-${f2(hoje.getDate())}`;
+$('bBuscar').onclick=async()=>{
+  $('mBusca').className='msg';$('mBusca').textContent='Buscando no jw.org…';$('prevBusca').innerHTML='';
+  try{
+    const r=await api(`/api/programacao?reuniao=${reuniaoSel}&data=${$('data').value}`);
+    let prog=r.programacao;
+    if(!r.ok){$('mBusca').className='msg erro';$('mBusca').textContent=r.erro+'. Você pode usar a programação padrão e ajustar os tempos.';prog=r.padrao;}
+    else $('mBusca').textContent='';
+    mostrarPrevia(prog);
+  }catch(e){$('mBusca').className='msg erro';$('mBusca').textContent='Não consegui falar com o computador.';}
+};
+function mostrarPrevia(prog){
+  const box=$('prevBusca');box.innerHTML='';
+  const t=document.createElement('p');t.innerHTML='<b></b><br><span></span>';t.querySelector('b').textContent=prog.titulo;t.querySelector('span').textContent=prog.subtitulo||'';box.appendChild(t);
+  const l=document.createElement('div');l.className='lista';l.style.marginTop='8px';
+  let tot=0;prog.partes.forEach(q=>{tot+=q.seg;const d=document.createElement('div');d.className='item';d.innerHTML='<div class="n"><b></b><span></span></div><div class="tm"></div>';d.querySelector('b').textContent=q.titulo;d.querySelector('span').textContent=q.secao||'';d.querySelector('.tm').textContent=fmtMin(q.seg);l.appendChild(d);});
+  box.appendChild(l);
+  const tt=document.createElement('p');tt.className='msg';tt.textContent='Tempo total previsto: '+fmt(tot);box.appendChild(tt);
+  const b=document.createElement('button');b.className='acao';b.textContent='Usar esta programação';
+  b.onclick=async()=>{if(E&&E.rodando&&!confirm('O cronômetro está rodando. Trocar a programação?'))return;
+    await acao({acao:'carregar',reuniao:prog.reuniao,data:prog.data,partes:prog.partes,tituloReuniao:prog.titulo,subtitulo:prog.subtitulo,fonte:prog.fonte});
+    document.querySelector('.tab button[data-p=pCrono]').click();};
+  box.appendChild(b);
+}
+document.querySelectorAll('#chipsLivre button').forEach(b=>b.onclick=()=>{livreMin=+b.dataset.m;document.querySelectorAll('#chipsLivre button').forEach(x=>x.classList.toggle('on',x===b));});
+$('bLivre').onclick=async()=>{await acao({acao:'livre',titulo:$('lTit').value,seg:livreMin*60});document.querySelector('.tab button[data-p=pCrono]').click();};
+document.querySelectorAll('#chipsAviso button').forEach(b=>b.onclick=()=>acao({acao:'aviso',seg:+b.dataset.s}));
+$('tSom').onchange=e=>acao({acao:'som',valor:e.target.checked});
+$('tProx').onchange=e=>acao({acao:'mostrarProx',valor:e.target.checked});
+$('tVib').checked=localStorage.getItem('te_vib')==='1';$('tVib').onchange=e=>localStorage.setItem('te_vib',e.target.checked?'1':'0');
+$('bRecomecar').onclick=()=>{if(confirm('Apagar os tempos registrados e voltar para a primeira parte?'))acao({acao:'recomecarReuniao'});};
+$('bSairPin').onclick=()=>{localStorage.removeItem('te_pin');pin='';pedirPin();};
+function abrirEdicao(i){
+  editando=i;const q=i>=0?E.partes[i]:{titulo:'',seg:300};
+  $('dTit').textContent=i>=0?'Editar parte':'Nova parte';$('dNome').value=q.titulo;$('dMin').value=Math.floor(q.seg/60);$('dSeg').value=q.seg%60;
+  $('dRemover').style.display=i>=0?'':'none';$('dlg').classList.add('on');
+}
+$('bAdd').onclick=()=>abrirEdicao(-1);
+$('dCancelar').onclick=()=>$('dlg').classList.remove('on');
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').classList.remove('on');};
+$('dSalvar').onclick=async()=>{
+  const seg=Math.max(0,(+$('dMin').value||0)*60+Math.min(59,+$('dSeg').value||0));
+  if(editando>=0)await acao({acao:'editar',i:editando,titulo:$('dNome').value,seg});
+  else await acao({acao:'adicionar',titulo:$('dNome').value,seg});
+  $('dlg').classList.remove('on');
+};
+$('dRemover').onclick=async()=>{if(confirm('Remover esta parte?')){await acao({acao:'remover',i:editando});$('dlg').classList.remove('on');}};
+setInterval(()=>{if(E)relatorio();},1000);
+function entrarCodigo(){const v=$('codIn').value.replace(/\D/g,'');if(v.length!==6){$('codMsg').textContent='O código tem 6 números.';return;}CODIGO=v;try{localStorage.setItem('te_codigo',v);}catch(e){}peerConectar();}
+$('codOk').onclick=entrarCodigo;$('codIn').onkeydown=e=>{if(e.key==='Enter')entrarCodigo();};
+if(MODO_PEER){$('bSairPin').textContent='Trocar o código do computador';$('bSairPin').onclick=()=>{try{localStorage.removeItem('te_codigo');}catch(e){}CODIGO='';try{peer&&peer.destroy();}catch(e){}$('codIn').value='';$('codbox').hidden=false;};
+  peerConectar();setInterval(()=>{if(conn&&conn.open&&Date.now()-ultimaMsg>4000)conn.send({t:'oi'});},2000);tick();}
+else conferirPin().then(()=>{conectar();tick();});
+</script>
+</body>
+</html>
