@@ -9,7 +9,7 @@
 <link rel="icon" href="/icone.png">
 <link rel="apple-touch-icon" href="/icone.png">
 <style>
-:root{--bg:#050a16;--card:#0d172c;--card2:#111e38;--line:#1d2b4a;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ff8c1a;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
+:root{--bg:#050a16;--card:#0d172c;--card2:#111e38;--line:#1d2b4a;--txt:#eaf1ff;--sub:#8ea3c7;--ok:#2fe0a1;--warn:#ffc233;--over:#ff4d5e;--pause:#7f93b8;--acc:#3cc8ff;--cor:var(--pause)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 76px)}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(5,10,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -23,9 +23,7 @@ header span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;ove
 .atual{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;border-top:4px solid var(--cor);transition:border-color .3s}
 .atual .sec{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);min-height:14px}
 .atual .tit{font-size:18px;font-weight:700;margin:6px 0 2px;line-height:1.25}
-.atual .tempo{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);line-height:1.1;letter-spacing:-.02em}
-.atual .tempo.pisca{animation:pisca 1s steps(1,end) infinite}
-@keyframes pisca{50%{opacity:.15}}
+.atual .tempo{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);line-height:1.1;letter-spacing:-.02em}
 .atual .inf{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -83,14 +81,6 @@ input,select{width:100%;font:inherit;font-size:16px;background:#091226;color:var
 .chips button.on{border-color:var(--acc);color:var(--acc)}
 .toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .toggle input{width:auto;transform:scale(1.4)}
-.marca-z{text-align:center;font-size:10.5px;letter-spacing:.22em;color:var(--sub);opacity:.4;margin:22px 0 8px}
-.qrs{display:grid;grid-template-columns:1fr;gap:12px}
-.qrc{display:flex;gap:14px;align-items:center}
-.qrc img{width:132px;height:132px;background:#fff;border-radius:10px;padding:5px;flex:none}
-.qrc .cod{font-size:26px;font-weight:800;letter-spacing:.25em;color:var(--acc);font-variant-numeric:tabular-nums}
-.qrc .lk{font-family:Consolas,monospace;font-size:12px;color:var(--txt);word-break:break-all;margin-top:4px}
-body.local .tab{grid-template-columns:repeat(5,1fr)}
-@media (min-width:820px){body{max-width:760px;margin:0 auto}.tab{max-width:760px;margin:0 auto}.qrs{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -161,8 +151,8 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
 <!-- ===== AJUSTES ===== -->
 <section class="pag" id="pAjustes">
   <div class="card">
-    <b>Aviso laranja (piscando)</b>
-    <p>Quanto tempo antes do fim o tempo começa a piscar em laranja. Passou do tempo: fica vermelho.</p>
+    <b>Aviso amarelo</b>
+    <p>Quanto tempo antes do fim a tela fica amarela.</p>
     <div class="chips" id="chipsAviso"><button data-s="15">15 s</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="120">2 min</button></div>
   </div>
   <div class="card">
@@ -175,30 +165,6 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
     <p>Para abrir o controle mais rápido, use “Adicionar à tela inicial” no menu do navegador do celular. No computador também dá para usar o teclado: espaço inicia/pausa, setas mudam a parte, R zera, F tela cheia.</p>
   </div>
   <button class="acao sec" id="bSairPin">Esquecer o código de acesso deste celular</button>
-  <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
-</section>
-
-<!-- ===== CELULARES (só no computador) ===== -->
-<section class="pag" id="pCel">
-  <div class="card">
-    <b>📺 Tela do cronômetro</b>
-    <p>Abre o cronômetro grande para a TV ou o projetor ligado neste computador.</p>
-    <button class="acao" id="bTV">Abrir a tela do cronômetro</button>
-  </div>
-  <div class="qrs">
-    <div class="card">
-      <b>📱 Celulares que mostram o cronômetro</b>
-      <p>Aponte a câmera do celular para o QR code. O celular só mostra o tempo; quem manda é este computador.</p>
-      <div class="qrc" style="margin-top:10px"><img id="qrTela" alt="QR code"><div><span style="font-size:12px;color:var(--sub)">Código</span><div class="cod" id="codTela">------</div><div class="lk" id="lkTela"></div></div></div>
-    </div>
-    <div class="card">
-      <b>🎛 Celular que controla</b>
-      <p>Para um celular controlar o cronômetro (e os outros celulares). Só mostre este QR para quem vai controlar.</p>
-      <div class="qrc" style="margin-top:10px"><img id="qrCtl" alt="QR code"><div><span style="font-size:12px;color:var(--sub)">Código de acesso</span><div class="cod" id="codCtl">----</div></div></div>
-    </div>
-  </div>
-  <div class="card"><p id="celStatus">Preparando…</p></div>
-  <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
 </section>
 
 <nav class="tab">
@@ -206,26 +172,14 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
   <button data-p="pProg"><i>📅</i>Programação</button>
   <button data-p="pRel"><i>📋</i>Relatório</button>
   <button data-p="pAjustes"><i>⚙</i>Ajustes</button>
-  <button data-p="pCel" id="tabCel" hidden><i>📱</i>Celulares</button>
 </nav>
 
-<div class="pinbox" id="codbox" hidden>
-  <img src="/icone.png" alt="">
-  <h2>Tempo Exato</h2>
-  <p>Digite o código de 6 números que aparece na tela do computador, embaixo do QR code.</p>
-  <input id="codIn" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000000">
-  <button class="acao" id="codOk" style="max-width:220px">Conectar</button>
-  <p class="msg erro" id="codMsg"></p>
-  <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
-</div>
 <div class="pinbox" id="pinbox" hidden>
   <img src="/icone.png" alt="">
   <h2>Tempo Exato</h2>
-  <p>Para controlar, digite o código de acesso de 4 números que aparece no computador, na aba “Celulares”.</p>
+  <p>Digite o código de acesso de 4 números que aparece na tela do computador.</p>
   <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code">
   <p class="msg erro" id="pinMsg"></p>
-  <a id="soVer" href="tela.html" style="color:var(--acc);font-size:14px;margin-top:14px" hidden>Só quero ver o cronômetro ›</a>
-  <p class="marca-z">ZEUVASTEC TECHNOLOGY</p>
 </div>
 
 <div class="dialogo" id="dlg">
@@ -241,82 +195,29 @@ body.local .tab{grid-template-columns:repeat(5,1fr)}
   </div>
 </div>
 
-<script src="peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const f2=n=>String(n).padStart(2,'0');
-function fmtHMS(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${f2(h)}:${f2(m)}:${f2(x)}`;}
 function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${f2(m)}:${f2(x)}`:`${f2(m)}:${f2(x)}`;}
 function fmtMin(s){if(!s)return 'livre';const m=Math.floor(s/60),x=s%60;return x?`${m}:${f2(x)}`:`${m} min`;}
 let E=null, desvio=0, pin=localStorage.getItem('te_pin')||'', reuniaoSel='meio', livreMin=0, editando=-1, vibrou='';
 const hashPin=(location.hash||'').replace('#','');
-if(/^\d{4}$/.test(hashPin)){pin=hashPin;localStorage.setItem('te_pin',pin);history.replaceState(null,'',location.pathname+location.search);}
+if(/^\d{4}$/.test(hashPin)){pin=hashPin;localStorage.setItem('te_pin',pin);history.replaceState(null,'',location.pathname);}
 
-// ===== Transporte =====
-// Pelo site na internet (Vercel): ligação direta com o computador via PeerJS (WebRTC), como o Robô.
-// Pela rede local (página servida pelo próprio Tempo Exato, porta 8090): pedidos HTTP normais.
-const PARAMS=new URLSearchParams(location.search);
-const MODO_PEER=location.port!=='8090';
-let CODIGO=(PARAMS.get('c')||'').replace(/\D/g,'');
-try{if(CODIGO)localStorage.setItem('te_codigo',CODIGO);else CODIGO=localStorage.getItem('te_codigo')||'';}catch(e){}
-let peer=null, conn=null, pend={}, seq=0, religando=null;
-function statusTopo(t){$('hSub').textContent=t;}
-function religar(){if(religando)return;religando=setTimeout(()=>{religando=null;peerConectar();},3000);}
-function peerConectar(){
-  if(!CODIGO){$('codbox').hidden=false;return;}
-  $('codbox').hidden=true;
-  try{peer&&peer.destroy();}catch(e){}
-  statusTopo('Conectando ao computador…');
-  peer=new Peer();
-  peer.on('open',()=>{
-    conn=peer.connect('zeuvastec-tempo-'+CODIGO,{reliable:true});
-    conn.on('open',()=>{conn.send({t:'oi',k:pin||''});});
-    conn.on('data',d=>{if(!d)return;if(d.t==='estado')receber(d.m);else if(d.t==='auth')autorizado(d.ok);else if(d.t==='resp'&&pend[d.id]){if(d.r&&d.r.negado)pedirPin();pend[d.id](d.r);delete pend[d.id];}});
-    conn.on('close',()=>{$('dot').classList.remove('on');statusTopo('Conexão perdida — reconectando…');religar();});
-    conn.on('error',()=>religar());
-  });
-  peer.on('error',e=>{
-    $('dot').classList.remove('on');
-    if(e&&e.type==='peer-unavailable')statusTopo('Não achei o computador '+CODIGO+'. Confira se o Tempo Exato está aberto e o código está certo.');
-    else statusTopo('Sem conexão — tentando de novo…');
-    religar();
-  });
-  peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){religar();}});
-}
-function pedido(t,dados){
-  return new Promise((ok,falha)=>{
-    if(!conn||!conn.open){falha(new Error('sem conexão'));return;}
-    const id=++seq;pend[id]=ok;conn.send(Object.assign({t,id},dados));
-    setTimeout(()=>{if(pend[id]){delete pend[id];falha(new Error('sem resposta'));}},30000);
-  });
-}
 async function api(caminho,corpo){
-  if(MODO_PEER){
-    if(caminho.startsWith('/api/acao'))return pedido('acao',{d:corpo});
-    if(caminho.startsWith('/api/programacao'))return pedido('prog',{q:caminho.split('?')[1]||''});
-    return {};
-  }
   const op={headers:{'X-Pin':pin}};
   if(corpo){op.method='POST';op.headers['Content-Type']='application/json';op.body=JSON.stringify(corpo);}
   const r=await fetch(caminho,op);
   if(r.status===403){pedirPin();throw new Error('código');}
   return r.json();
 }
-const acao=a=>api('/api/acao',a).then(r=>{if(r&&r.negado)return r;if(r&&r.ok===false&&r.erro)alert(r.erro);buscarEstado();return r;}).catch(()=>{});
+const acao=a=>api('/api/acao',a).catch(()=>{});
 async function conferirPin(){
   try{const r=await (await fetch('/api/pin',{headers:{'X-Pin':pin}})).json(); if(r.ok){$('pinbox').hidden=true;return true;}}catch(e){}
   pedirPin();return false;
 }
 function pedirPin(){$('pinbox').hidden=false;$('pinIn').value='';setTimeout(()=>$('pinIn').focus(),100);}
-let esperandoPin=false;
-function autorizado(ok){
-  if(ok){$('pinbox').hidden=true;try{localStorage.setItem('te_pin',pin);}catch(e){}}
-  else{if(esperandoPin)$('pinMsg').textContent='Código incorreto. Confira no computador, na aba “Celulares”.';pedirPin();}
-  esperandoPin=false;
-}
-$('pinIn').oninput=async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;
-  if(MODO_PEER){if(v.length===4){pin=v;esperandoPin=true;if(conn&&conn.open)conn.send({t:'oi',k:v});else $('pinMsg').textContent='Sem conexão com o computador.';}return;}
-  if(v.length===4){pin=v;if(await conferirPin()){localStorage.setItem('te_pin',pin);}else{$('pinMsg').textContent='Código incorreto. Confira na tela do computador.';}}};
+$('pinIn').oninput=async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===4){pin=v;if(await conferirPin()){localStorage.setItem('te_pin',pin);}else{$('pinMsg').textContent='Código incorreto. Confira na tela do computador.';}}};
 
 function decorrido(){if(!E)return 0;return (E.acumMs+(E.rodando?Date.now()+desvio-E.inicioMs:0))/1000;}
 function corDe(p,s,rodando){
@@ -327,9 +228,8 @@ function tick(){
   requestAnimationFrame(tick);
   if(!E)return;
   const p=E.partes[E.atual], s=decorrido();
-  $('aTempo').textContent=fmtHMS(Math.floor(s));
+  $('aTempo').textContent=fmt(Math.floor(s));
   const cor=corDe(p,s,E.rodando);document.documentElement.style.setProperty('--cor',cor);
-  $('aTempo').classList.toggle('pisca',cor==='var(--warn)');
   if(p&&p.seg){const r=p.seg-s;$('aInf').innerHTML=r>=0?`de ${fmt(p.seg)} · restam ${fmt(Math.ceil(r))}`:`de ${fmt(p.seg)} · <b style="color:var(--over)">passou +${fmt(-r)}</b>`;
     if(r<0&&E.rodando&&$('tVib').checked){const k=E.atual+':'+E.inicioMs;if(vibrou!==k){vibrou=k;navigator.vibrate?.([300,150,300]);}}}
   else $('aInf').textContent='Cronômetro progressivo';
@@ -366,14 +266,10 @@ function relatorio(){
   [...$('relTab').querySelectorAll('tr')].slice(1).forEach((tr_,i)=>tr_.firstChild.textContent=E.partes[i].titulo);
   $('relTot').textContent=`Previsto: ${fmt(tp)} · Usado até agora: ${fmt(tr)}`;
 }
-let ultimaMsg=0, versaoVista=-1;
-function receber(m){desvio=m.agora-Date.now();ultimaMsg=Date.now();$('dot').classList.add('on');if(m.estado.versao!==versaoVista||!E){E=m.estado;versaoVista=E.versao;render();}else E=m.estado;}
-async function buscarEstado(){if(MODO_PEER){if(conn&&conn.open)conn.send({t:'oi'});return;}try{receber(await (await fetch('/api/estado',{cache:'no-store'})).json());}catch(e){}}
 function conectar(){
   const es=new EventSource('/api/eventos');
-  es.onmessage=ev=>receber(JSON.parse(ev.data));
-  es.onerror=()=>{if(Date.now()-ultimaMsg>5000){$('dot').classList.remove('on');$('hSub').textContent='Sem conexão com o computador — confira se o Tempo Exato está aberto';}};
-  setInterval(()=>{if(Date.now()-ultimaMsg>2500)buscarEstado();},1000);
+  es.onmessage=ev=>{const m=JSON.parse(ev.data);E=m.estado;desvio=m.agora-Date.now();$('dot').classList.add('on');render();};
+  es.onerror=()=>{$('dot').classList.remove('on');$('hSub').textContent='Sem conexão — confira se o celular está no mesmo Wi-Fi do computador';};
 }
 $('bPlay').onclick=()=>acao({acao:E&&E.rodando?'pausar':'iniciar'});
 $('bProx').onclick=()=>acao({acao:'proxima'});
@@ -430,29 +326,7 @@ $('dSalvar').onclick=async()=>{
 };
 $('dRemover').onclick=async()=>{if(confirm('Remover esta parte?')){await acao({acao:'remover',i:editando});$('dlg').classList.remove('on');}};
 setInterval(()=>{if(E)relatorio();},1000);
-function entrarCodigo(){const v=$('codIn').value.replace(/\D/g,'');if(v.length!==6){$('codMsg').textContent='O código tem 6 números.';return;}CODIGO=v;try{localStorage.setItem('te_codigo',v);}catch(e){}peerConectar();}
-$('codOk').onclick=entrarCodigo;$('codIn').onkeydown=e=>{if(e.key==='Enter')entrarCodigo();};
-if(MODO_PEER){$('soVer').hidden=false;$('soVer').href='tela.html'+(CODIGO?'?c='+CODIGO:'');$('bSairPin').textContent='Trocar o código do computador';$('bSairPin').onclick=()=>{try{localStorage.removeItem('te_codigo');}catch(e){}CODIGO='';try{peer&&peer.destroy();}catch(e){}$('codIn').value='';$('codbox').hidden=false;};
-  peerConectar();setInterval(()=>{if(conn&&conn.open&&Date.now()-ultimaMsg>4000)conn.send({t:'oi'});},2000);tick();}
-else{
-  conferirPin().then(()=>{conectar();tick();});
-  // No computador: aba Celulares + ponte com os celulares pela internet
-  document.body.classList.add('local');$('tabCel').hidden=false;$('bSairPin').style.display='none';
-  $('bTV').onclick=()=>window.open('/tela','tempoexato_tela','popup,width=1280,height=720');
-  const ponte=document.createElement('script');ponte.src='/ponte.js';
-  ponte.onload=()=>PONTE.aoMudar(P=>{
-    const lt=P.linkTela(), lc=P.linkControle();
-    $('codTela').textContent=P.codigo?P.codigo.slice(0,3)+' '+P.codigo.slice(3):'------';
-    $('codCtl').textContent=P.pin||'----';
-    $('lkTela').textContent=lt.replace(/^https?:\/\//,'');
-    const s1=lt?'/api/qr?u='+encodeURIComponent(lt):'', s2=lc?'/api/qr?u='+encodeURIComponent(lc):'';
-    if(s1&&$('qrTela').getAttribute('src')!==s1)$('qrTela').src=s1;
-    if(s2&&$('qrCtl').getAttribute('src')!==s2)$('qrCtl').src=s2;
-    $('celStatus').textContent=P.status+(P.telas||P.controles?` · mostrando: ${P.telas} · controlando: ${P.controles}`:'');
-  });
-  document.body.appendChild(ponte);
-  if(location.hash==='#celulares')document.querySelector('.tab button[data-p=pCel]').click();
-}
+conferirPin().then(()=>{conectar();tick();});
 </script>
 </body>
 </html>
