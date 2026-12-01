@@ -129,7 +129,7 @@ const $=id=>document.getElementById(id);
 // No computador (porta 8090) esta é a tela da TV/projetor. No site, é a tela do celular (só mostra).
 const REMOTO=location.port!=='8090';
 if(REMOTO)document.body.classList.add('remoto');
-let E=null, desvio=0, qrManual=null, ultimoAlerta='';
+let E=null, desvio=0, qrManual=false, ultimoAlerta='';
 const f2=n=>String(n).padStart(2,'0');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fmtHMS(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${f2(h)}:${f2(m)}:${f2(x)}`;}
